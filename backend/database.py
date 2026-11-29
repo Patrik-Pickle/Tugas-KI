@@ -59,6 +59,21 @@ def init_db():
             FOREIGN KEY (user_id) REFERENCES users (id)
         )
     ''')
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS pdf_signatures (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            report_id INTEGER,
+            document_type TEXT NOT NULL,
+            signer_id INTEGER NOT NULL,
+            signer_username TEXT NOT NULL,
+            signature_bytes BLOB NOT NULL,
+            byte_range TEXT NOT NULL,
+            timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (report_id) REFERENCES reports (id),
+            FOREIGN KEY (signer_id) REFERENCES users (id)
+        )
+    ''')
     
     conn.commit()
     
