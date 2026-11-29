@@ -185,4 +185,3 @@ Menghasilkan `benchmark_results.csv` dan `benchmark_charts.png`. Jika `sample_da
    - Memberikan amar putusan dan status disposisi laporan.
 
 ---
-*Dikembangkan untuk Tugas Mata Kuliah Keamanan Informasi.*
