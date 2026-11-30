@@ -64,31 +64,41 @@ Interpretasi untuk skenario ini:
 
 ```text
 Peminta (B)                         Sistem                          Pemilik (A)
-    │  1. minta akses laporan #n      │                                 │
-    ├────────────────────────────────►│  status = pending               │
-    │                                 │◄────────────────────────────────┤ 2. setujui
-    │                                 │  a. buat share key acak 32 byte │
-    │                                 │  b. bungkus DEK laporan dengan  │
-    │                                 │     share key (AES-CBC + HMAC)  │
-    │                                 │     → disimpan di database      │
-    │                                 │  c. bungkus share key dengan    │
-    │                                 │     RSA public key B (OAEP)     │
-    │                                 ├────────────────────────────────►│ token Base64
-    │◄──────────────── 3. A mengirim token via WhatsApp / email ────────┤ (di luar aplikasi)
-    │  4. tempel token; dekripsi      │                                 │
-    │     dengan RSA private key B    │                                 │
-    │  5. share key → buka DEK       │                                 │
+    |  1. minta akses laporan #n      |                                 |
+    +-------------------------------->|  status = pending               |
+    |                                 |<--------------------------------+ 2. setujui
+    |                                 |  a. buat share key acak 32 byte |
+    |                                 |  b. bungkus bundel 4 kunci      |
+    |                                 |     komponen laporan dengan     |
+    |                                 |     share key (AES-CBC + HMAC)  |
+    |                                 |     -> disimpan di database     |
+    |                                 |  c. bungkus share key dengan    |
+    |                                 |     RSA public key B (OAEP)     |
+    |                                 +-------------------------------->| token Base64
+    |<--------------- 3. A mengirim token via WhatsApp / email ---------+ (di luar aplikasi)
+    |  4. tempel token; dekripsi      |                                 |
+    |     dengan RSA private key B    |                                 |
+    |  5. share key -> buka bundel    |                                 |
+    |     -> dekripsi teks, KTP,      |                                 |
+    |        PDF, dan video           |                                 |
 ```
 
 Pada langkah 2c, token hanya ditampilkan kepada pemilik dan **tidak disimpan** di database.
+
+Setelah disetujui, pemilik dapat:
+- **Terbitkan Ulang Kunci**: membuat share key baru dan mengganti kunci terbungkus. Token lama langsung tidak berlaku. Dipakai jika token hilang atau diduga bocor.
+- **Cabut Akses**: kunci terbungkus dihapus dari database dan status menjadi `rejected`. Peminta dapat mengajukan permintaan baru.
+
+Bundel kunci berisi empat kunci komponen (teks, KTP, dokumen, video) beserta cipher masing-masing, sehingga hasil klaim dapat membuka seluruh isi laporan.
 
 ### Komponen
 
 | Komponen | Berkas | Fungsi |
 | :--- | :--- | :--- |
 | Kunci RSA | `backend/asymmetric_utils.py` | Membangkitkan pasangan RSA-2048 (dibuat saat registrasi); enkripsi/dekripsi kunci dengan RSA-OAEP (SHA-256) |
-| Layanan berbagi | `backend/sharing_service.py` | `request_report_access`, `approve_access_request`, `reject_access_request`, `claim_shared_report`, daftar permintaan masuk/keluar |
+| Layanan berbagi | `backend/sharing_service.py` | `request_report_access`, `approve_access_request`, `reissue_share_key`, `reject_access_request` (juga untuk mencabut), `claim_shared_report`, `open_shared_report`, `list_shareable_reports`, daftar permintaan masuk/keluar |
 | Tabel | `backend/database.py` | `users` (kolom `rsa_public_key`, `rsa_private_key_encrypted`) dan `access_requests` (`status`, `wrapped_report_key`) |
+| UI berbagi | `frontend/views/sharing.py` | Tiga tab di ruang kerja pelapor: Minta Akses Laporan, Permintaan Masuk (setujui, tolak, terbitkan ulang, cabut), Status dan Klaim Akses (tempel token, buka laporan) |
 
 ### Justifikasi pilihan desain
 
@@ -104,14 +114,12 @@ Pada langkah 2c, token hanya ditampilkan kepada pemilik dan **tidak disimpan** d
 
 ### Status implementasi dan batasan
 
-Diverifikasi dengan menjalankan alur di backend (request → duplikat/self-request ditolak → approve oleh pemilik → approve oleh non-pemilik ditolak → klaim dengan private key benar berhasil → klaim dengan private key salah ditolak).
+Alur lengkap tersedia lewat UI: permintaan akses, persetujuan pemilik, token out-of-band, klaim dengan private key, dan dekripsi seluruh komponen laporan (teks, KTP, PDF, video). Penolakan yang diverifikasi: permintaan duplikat, permintaan ke laporan sendiri, persetujuan oleh non-pemilik, klaim dengan private key yang salah, dan token lama setelah diterbitkan ulang.
 
 | # | Batasan | Dampak |
 | :--- | :--- | :--- |
-| 1 | **Belum ada halaman UI** untuk meminta, menyetujui, dan mengklaim akses; `sharing_service` belum dipanggil dari `frontend/`. | Alur berbagi saat ini hanya dapat dijalankan lewat pemanggilan backend. |
-| 2 | Yang dibungkus saat *approve* adalah satu kunci turunan dari salt utama laporan (salt KTP) dan string `cipher_used`, bukan kunci tiap komponen (teks/KTP/dokumen/video punya salt dan cipher sendiri). | Kunci hasil klaim **belum dapat membuka** komponen laporan; perlu membungkus keempat kunci komponen. |
-| 3 | Private key RSA disimpan sebagai PEM tanpa enkripsi di kolom `rsa_private_key_encrypted` (nama kolom menyesatkan). | Siapa pun yang membaca database dapat membuka token milik pengguna; sebaiknya dibungkus dengan kunci turunan kata sandi pengguna. |
-| 4 | Token tidak dapat ditampilkan ulang setelah *approve*. | Jika pemilik kehilangan token, permintaan harus diproses ulang. |
+| 1 | Private key RSA disimpan sebagai PEM tanpa enkripsi di kolom `rsa_private_key_encrypted` (nama kolom menyesatkan). | Siapa pun yang membaca database dapat membuka token milik pengguna; sebaiknya dibungkus dengan kunci turunan kata sandi pengguna. |
+| 2 | Kunci server `WBS_MASTER_KEY` adalah titik kepercayaan tunggal untuk seluruh DEK. | Siapa pun yang memegang master key dan database dapat mendekripsi semua laporan. Lihat bagian panduan di bawah. |
 
 ---
 
@@ -119,55 +127,135 @@ Diverifikasi dengan menjalankan alur di backend (request → duplikat/self-reque
 
 ```text
 .
-├── backend/
-│   ├── asymmetric_utils.py    # RSA-2048 OAEP (Tugas 2)
-│   ├── sharing_service.py     # Permintaan akses, approve/reject, klaim kunci (Tugas 2)
-│   ├── auth_utils.py          # Hash & verifikasi kata sandi (PBKDF2)
-│   ├── crypto_utils.py        # AES-CBC, DES-CBC, RC4 + HMAC, derivasi kunci
-│   ├── csprng_utils.py        # Token tiket (CSPRNG)
-│   ├── database.py            # Skema SQLite, user, laporan
-│   ├── disposition_service.py # Disposisi laporan
-│   └── forensic_utils.py      # Verifikasi integritas
-├── frontend/                  # UI Streamlit
-│   ├── app.py                 # Entry point
-│   ├── assets/style.css
-│   ├── components/            # Header, sidebar, kartu, previewer, dll.
-│   └── views/                 # landing, auth, pelapor, investigator
-├── storage/                   # Berkas terenkripsi (.enc), tidak di-commit
-├── sample_data/               # Sampel benchmark, tidak di-commit
-├── benchmark.py               # Benchmark AES vs DES vs RC4
-├── benchmark_results.csv
-├── benchmark_charts.png
-└── requirements.txt
++-- backend/
+|   +-- asymmetric_utils.py    # RSA-2048 OAEP (Tugas 2)
+|   +-- sharing_service.py     # Permintaan akses, approve/reject, reissue, klaim, buka laporan (Tugas 2)
+|   +-- auth_utils.py          # Hash & verifikasi kata sandi (PBKDF2)
+|   +-- crypto_utils.py        # AES-CBC, DES-CBC, RC4 + HMAC, derivasi kunci, baca WBS_MASTER_KEY
+|   +-- csprng_utils.py        # Token tiket (CSPRNG)
+|   +-- database.py            # Skema SQLite, user, laporan
+|   +-- disposition_service.py # Disposisi laporan
+|   +-- forensic_utils.py      # Verifikasi integritas
++-- frontend/                  # UI Streamlit
+|   +-- app.py                 # Entry point
+|   +-- assets/style.css
+|   +-- components/            # Header, sidebar, kartu, previewer, ikon, dll.
+|   +-- views/                 # landing, auth, pelapor, sharing, investigator
++-- .streamlit/config.toml     # Tema Streamlit
++-- storage/                   # Berkas terenkripsi (.enc), tidak di-commit
++-- sample_data/               # Sampel benchmark, tidak di-commit
++-- .env                       # Berisi WBS_MASTER_KEY, dibuat sendiri, tidak di-commit
++-- wbs_data.db                # Database SQLite, dibuat otomatis, tidak di-commit
++-- benchmark.py               # Benchmark AES vs DES vs RC4
++-- benchmark_results.csv
++-- benchmark_charts.png
++-- requirements.txt
 ```
 
 ---
 
 ## Menjalankan Aplikasi
 
-Prasyarat: Python 3.9+.
+Prasyarat: **Python 3.10+** (kode memakai anotasi tipe `str | None`) dan `pip`.
+
+Ringkasnya:
 
 ```bash
-# 1. Environment (opsional tapi disarankan)
 python -m venv venv
-venv\Scripts\activate          # Windows
-source venv/bin/activate       # Linux/macOS
-
-# 2. Dependencies
+# aktifkan venv (lihat bagian 1)
 pip install -r requirements.txt
-
-# 3. Kunci utama server — buat berkas .env di root proyek
-python -c "import secrets; print('WBS_MASTER_KEY=' + secrets.token_hex(32))" > .env
-
-# 4. Jalankan (database dibuat otomatis saat start)
+python -c "import secrets; open('.env','w').write('WBS_MASTER_KEY=' + secrets.token_hex(32) + '\n')"
 streamlit run frontend/app.py
 ```
 
-Aplikasi terbuka di `http://localhost:8501`.
+Aplikasi terbuka di `http://localhost:8501`. Database dan folder `storage/encrypted_files/` dibuat otomatis saat start. Akun investigator bawaan: `admin_investigator` / `AdminWBS2026!` (ganti sebelum dipakai di luar pengujian). Inisialisasi database manual (opsional): `python -m backend.database` dari root proyek.
 
-- `WBS_MASTER_KEY` **wajib** diisi. Jika nilainya berubah, data yang sudah tersimpan tidak dapat didekripsi lagi.
-- Akun investigator bawaan dibuat otomatis: `admin_investigator` / `AdminWBS2026!` — ganti sebelum dipakai di luar pengujian.
-- Inisialisasi database manual (opsional): `python -m backend.database` (jalankan dari root proyek).
+### 1. Virtual environment (venv)
+
+Venv memisahkan paket proyek ini dari Python global agar versi library tidak bentrok dengan proyek lain. Semua perintah dijalankan dari **root proyek** (folder yang berisi `requirements.txt`).
+
+**Membuat venv** (sekali saja):
+
+```bash
+python -m venv venv
+```
+
+Di Linux/macOS jika `python` tidak dikenali, pakai `python3`. Di Windows boleh juga `py -m venv venv`.
+
+**Mengaktifkan venv** (setiap membuka terminal baru):
+
+| Sistem | Perintah |
+| :--- | :--- |
+| Windows PowerShell | `venv\Scripts\Activate.ps1` |
+| Windows CMD | `venv\Scripts\activate.bat` |
+| Linux / macOS | `source venv/bin/activate` |
+| Git Bash di Windows | `source venv/Scripts/activate` |
+
+Venv aktif jika prompt diawali `(venv)`. Setelah itu pasang dependency:
+
+```bash
+pip install -r requirements.txt
+```
+
+**Menonaktifkan:** `deactivate`.
+
+**Masalah umum:**
+
+| Gejala | Penyebab dan solusi |
+| :--- | :--- |
+| PowerShell: `running scripts is disabled on this system` | Jalankan sekali `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, lalu aktifkan ulang. Atau pakai CMD. |
+| `ModuleNotFoundError` (misalnya `streamlit`, `Crypto`, `dotenv`) | Venv belum aktif atau `pip install -r requirements.txt` belum dijalankan di venv yang aktif. |
+| `streamlit` tidak dikenali | Venv belum aktif. Alternatifnya `python -m streamlit run frontend/app.py`. |
+| Error sintaks pada anotasi `str \| None` | Versi Python di bawah 3.10. Cek `python --version`. |
+
+Folder `venv/` sudah ada di `.gitignore`. Jangan di-commit dan jangan dikirim ke anggota kelompok; cukup bagikan `requirements.txt`.
+
+### 2. Kunci utama server (`WBS_MASTER_KEY`)
+
+`WBS_MASTER_KEY` adalah rahasia server yang menjadi bahan turunan semua kunci enkripsi data (DEK) lewat PBKDF2-HMAC-SHA256 bersama salt per komponen. Kunci ini **tidak pernah disimpan di database**, hanya salt-nya. Tanpa kunci ini, laporan yang tersimpan tidak bisa dibuka siapa pun, termasuk investigator.
+
+**Membuat kunci dan berkas `.env`** (sekali saja, di root proyek):
+
+```bash
+python -c "import secrets; open('.env','w').write('WBS_MASTER_KEY=' + secrets.token_hex(32) + '\n')"
+```
+
+Perintah ini menulis berkas `.env` berisi 64 karakter heksadesimal acak, dan berjalan sama di Windows, Linux, dan macOS. Hindari pengalihan `>` di Windows PowerShell versi lama karena menghasilkan berkas UTF-16 yang tidak terbaca oleh `python-dotenv`.
+
+Isi `.env` yang benar (satu baris, tanpa spasi di sekitar `=`, tanpa tanda kutip):
+
+```text
+WBS_MASTER_KEY=3f9c...64 karakter heksadesimal...a1
+```
+
+**Cara kerja pemuatan:**
+- `backend/crypto_utils.py` memanggil `load_dotenv(override=True)`, sehingga nilai di `.env` **mengalahkan** environment variable sistem dengan nama yang sama.
+- Kunci dibaca setiap kali enkripsi atau dekripsi dilakukan. Jika kosong, aplikasi melempar `RuntimeError: Environment variable WBS_MASTER_KEY belum di-set.` dan halaman investigator menampilkan pesan Kesalahan Kunci Master.
+- Alternatif tanpa `.env` (misalnya di server): set environment variable sebelum menjalankan aplikasi dan jangan buat `.env`.
+  - Linux/macOS: `export WBS_MASTER_KEY=<nilai>`
+  - PowerShell: `$env:WBS_MASTER_KEY = "<nilai>"`
+  - CMD: `set WBS_MASTER_KEY=<nilai>`
+
+**Aturan penting:**
+
+| Aturan | Alasan |
+| :--- | :--- |
+| Jangan mengubah nilai setelah ada data tersimpan | Semua DEK diturunkan dari kunci ini. Nilai berbeda berarti semua laporan dan judul gagal didekripsi (`Integritas gagal: data telah diubah atau kunci salah`). Laporan lama tidak bisa dipulihkan. |
+| Jangan di-commit | `.env` sudah ada di `.gitignore`. Cek dengan `git status` sebelum push. Jika terlanjur ter-commit, anggap kunci bocor: buat kunci baru dan hapus database serta `storage/` lama. |
+| Cadangkan di tempat aman | Simpan salinan di password manager. Cadangkan juga `wbs_data.db` dan `storage/encrypted_files/` karena ketiganya harus cocok. |
+| Setiap instalasi punya kunci sendiri | Jangan memakai kunci yang sama untuk pengujian dan produksi. |
+
+**Bekerja dalam kelompok:** `.env`, `wbs_data.db`, dan `storage/` tidak ikut repository, sehingga setiap anggota memiliki data lokal sendiri dengan kunci sendiri. Itu normal. Hanya jika beberapa orang perlu membuka data yang sama, mereka harus memakai `WBS_MASTER_KEY`, `wbs_data.db`, dan `storage/encrypted_files/` yang identik, dan kunci dikirim lewat kanal aman (jangan lewat grup chat terbuka atau repository).
+
+**Memulai ulang dari nol** (misalnya kunci hilang atau berganti): hentikan aplikasi, hapus `wbs_data.db` dan isi `storage/encrypted_files/`, buat `.env` baru, lalu jalankan lagi. Akun dan laporan harus dibuat ulang.
+
+### 3. Menjalankan Tugas 2 secara lokal (uji alur berbagi)
+
+1. Jalankan aplikasi dan daftar dua akun pelapor, misalnya `pemilik` dan `peminta` (pakai dua browser atau jendela penyamaran agar sesi terpisah). Pasangan RSA dibuat otomatis saat registrasi.
+2. Login sebagai `pemilik`, buat satu laporan di tab pembuatan laporan.
+3. Login sebagai `peminta`, buka tab **Minta Akses Laporan**, ajukan permintaan untuk laporan tersebut.
+4. Login sebagai `pemilik`, buka tab **Permintaan Masuk**, klik **Setujui**, lalu salin token Base64 yang tampil (token hanya muncul sekali; jika hilang pakai **Terbitkan Ulang Kunci**).
+5. Login sebagai `peminta`, buka tab **Status dan Klaim Akses**, tempelkan token, lalu buka laporan.
 
 ### Benchmark
 
@@ -175,11 +263,11 @@ Aplikasi terbuka di `http://localhost:8501`.
 python benchmark.py
 ```
 
-Menghasilkan `benchmark_results.csv` dan `benchmark_charts.png`. Jika `sample_data/` kosong, berkas uji acak (2 KB, 500 KB, 2 MB, 10 MB) dibuat otomatis.
+Tidak memerlukan `WBS_MASTER_KEY`. Menghasilkan `benchmark_results.csv` dan `benchmark_charts.png`. Jika `sample_data/` kosong, berkas uji acak (2 KB, 500 KB, 2 MB, 10 MB) dibuat otomatis.
 
 ---
 
-*Dikembangkan untuk Tugas Mata Kuliah Keamanan Informasi.*
+*Dikembangkan untuk Tugas Mata Kuliah Keamanan Informasi.*bangkan untuk Tugas Mata Kuliah Keamanan Informasi.*
    - Melihat daftar laporan masuk yang terenkripsi.
    - Mendekripsi data laporan dan mengunduh berkas fisik secara utuh untuk kebutuhan investigasi.
    - Memberikan amar putusan dan status disposisi laporan.
