@@ -25,6 +25,11 @@ from components.tracking_db import (
     render_status_badge,
     render_tracking_timeline
 )
+from views.sharing import (
+    render_request_access_tab,
+    render_incoming_requests_tab,
+    render_outgoing_requests_tab
+)
 
 STORAGE_DIR = os.path.join("storage", "encrypted_files")
 
@@ -44,7 +49,13 @@ def render_pelapor_view():
         title="SecureReport : Portal Pelapor"
     )
 
-    tab_create, tab_history = st.tabs(["Buat Laporan Terenkripsi", "Riwayat Laporan Saya"])
+    tab_create, tab_history, tab_request, tab_incoming, tab_outgoing = st.tabs([
+        "Buat Laporan Terenkripsi",
+        "Riwayat Laporan Saya",
+        "Minta Akses Laporan",
+        "Permintaan Akses Masuk",
+        "Status & Klaim Akses"
+    ])
 
     with tab_create:
         col_main, col_side = st.columns([2.1, 1])
@@ -270,6 +281,15 @@ def render_pelapor_view():
                         unsafe_allow_html=True
                     )
                 st.markdown("<div style='margin-bottom: 0.65rem;'></div>", unsafe_allow_html=True)
+
+    with tab_request:
+        render_request_access_tab(user)
+
+    with tab_incoming:
+        render_incoming_requests_tab(user)
+
+    with tab_outgoing:
+        render_outgoing_requests_tab(user)
 
     # Footer
     st.markdown(render_footer(), unsafe_allow_html=True)
