@@ -212,7 +212,7 @@ Folder `venv/` sudah ada di `.gitignore`. Jangan di-commit dan jangan dikirim ke
 
 ### 2. Kunci utama server (`WBS_MASTER_KEY`)
 
-`WBS_MASTER_KEY` adalah rahasia server yang menjadi bahan turunan semua kunci enkripsi data (DEK) lewat PBKDF2-HMAC-SHA256 bersama salt per komponen. Kunci ini **tidak pernah disimpan di database**, hanya salt-nya. Tanpa kunci ini, laporan yang tersimpan tidak bisa dibuka siapa pun, termasuk investigator.
+`WBS_MASTER_KEY` adalah rahasia server yang menjadi bahan turunan semua kunci enkripsi data (DEK) lewat PBKDF2-HMAC-SHA256 bersama salt per komponen. Kunci ini **tidak pernah disimpan di database**, hanya salt-nya. Tanpa kunci ini, laporan yang tersimpan tidak bisa dibuka siapa pun, termasuk investigator. **HARUS SAVE KUNCI INI.**
 
 **Membuat kunci dan berkas `.env`** (sekali saja, di root proyek):
 
@@ -267,7 +267,7 @@ Tidak memerlukan `WBS_MASTER_KEY`. Menghasilkan `benchmark_results.csv` dan `ben
 
 ---
 
-*Dikembangkan untuk Tugas Mata Kuliah Keamanan Informasi.*bangkan untuk Tugas Mata Kuliah Keamanan Informasi.*
+*Dikembangkan untuk Tugas Mata Kuliah Keamanan Informasi.*
    - Melihat daftar laporan masuk yang terenkripsi.
    - Mendekripsi data laporan dan mengunduh berkas fisik secara utuh untuk kebutuhan investigasi.
    - Memberikan amar putusan dan status disposisi laporan.
