@@ -506,3 +506,356 @@ def list_shareable_reports(user_id: int) -> list[dict]:
         else:
             d['title'] = "Laporan Terlindungi (Memerlukan Izin Pemilik)"
     return rows
+
+
+# ---------------------------------------------------------------------------
+# Supplemental Evidence Sharing (Tim 2 Investigator <-> Pelapor, Tugas 2)
+# ---------------------------------------------------------------------------
+
+def list_supplements_for_report(report_id: int, viewer_id: int, viewer_role: str) -> list[dict]:
+    """
+    Lists supplemental evidences attached to a report along with the viewer's own
+    access request status and any pending teammate requests (for forwarding).
+    """
+    from backend.database import decrypt_report_title
+
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT se.id, se.report_id, se.owner_id, se.title, se.filename, se.file_type,
+                   se.created_at, u.username AS owner_username
+            FROM supplemental_evidences se
+            JOIN users u ON se.owner_id = u.id
+            WHERE se.report_id = ?
+            ORDER BY se.created_at DESC, se.id DESC
+            """,
+            (report_id,),
+        )
+        evidences = [dict(r) for r in cursor.fetchall()]
+
+        if not evidences:
+            return []
+
+        ev_ids = [e["id"] for e in evidences]
+        placeholders = ",".join("?" for _ in ev_ids)
+
+        cursor.execute(
+            f"""
+            SELECT sar.id, sar.evidence_id, sar.requester_id, sar.status, sar.created_at,
+                   u.username AS requester_username,
+                   ap.username AS approved_by_username
+            FROM supplemental_access_requests sar
+            JOIN users u ON sar.requester_id = u.id
+            LEFT JOIN users ap ON sar.approved_by_id = ap.id
+            WHERE sar.evidence_id IN ({placeholders})
+            ORDER BY sar.id ASC
+            """,
+            ev_ids,
+        )
+        all_reqs = [dict(r) for r in cursor.fetchall()]
+    finally:
+        conn.close()
+
+    by_ev: dict[int, list[dict]] = {}
+    for req in all_reqs:
+        by_ev.setdefault(req["evidence_id"], []).append(req)
+
+    result = []
+    for ev in evidences:
+        ev["title"] = decrypt_report_title(ev["title"])
+        orig_name = ev["filename"][:-4] if ev["filename"].endswith(".enc") else ev["filename"]
+        ev["original_filename"] = orig_name
+        reqs = by_ev.get(ev["id"], [])
+
+        # Latest request for this viewer
+        my_reqs = [r for r in reqs if r["requester_id"] == viewer_id]
+        latest_mine = my_reqs[-1] if my_reqs else None
+        ev["my_request_id"] = latest_mine["id"] if latest_mine else None
+        ev["my_request_status"] = latest_mine["status"] if latest_mine else None
+        ev["approved_by_username"] = latest_mine["approved_by_username"] if latest_mine else None
+
+        # Pending requests from other investigators (for owner or authorized teammate forwarding)
+        ev["pending_peer_requests"] = [
+            {
+                "id": r["id"],
+                "requester_id": r["requester_id"],
+                "requester_username": r["requester_username"],
+                "created_at": r["created_at"],
+            }
+            for r in reqs
+            if r["status"] == "pending" and r["requester_id"] != viewer_id
+        ]
+        ev["approved_peers"] = [
+            {
+                "id": r["id"],
+                "requester_id": r["requester_id"],
+                "requester_username": r["requester_username"],
+                "approved_by_username": r["approved_by_username"],
+            }
+            for r in reqs
+            if r["status"] == "approved"
+        ]
+        result.append(ev)
+    return result
+
+
+def request_supplement_access(evidence_id: int, requester_id: int) -> tuple[bool, str, int | None]:
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT id, owner_id FROM supplemental_evidences WHERE id = ?", (evidence_id,))
+        ev = cursor.fetchone()
+        if not ev:
+            return False, "Dokumen tambahan tidak ditemukan.", None
+        if ev["owner_id"] == requester_id:
+            return False, "Anda adalah pemilik dokumen ini.", None
+
+        cursor.execute(
+            """
+            SELECT id, status FROM supplemental_access_requests
+            WHERE evidence_id = ? AND requester_id = ? AND status IN ('pending', 'approved')
+            ORDER BY id DESC LIMIT 1
+            """,
+            (evidence_id, requester_id),
+        )
+        existing = cursor.fetchone()
+        if existing:
+            if existing["status"] == "approved":
+                return False, "Anda sudah memiliki izin akses yang disetujui untuk dokumen ini.", existing["id"]
+            return False, "Permintaan akses Anda sedang menunggu persetujuan.", existing["id"]
+
+        cursor.execute(
+            """
+            INSERT INTO supplemental_access_requests (evidence_id, requester_id, owner_id, status)
+            VALUES (?, ?, ?, 'pending')
+            """,
+            (evidence_id, requester_id, ev["owner_id"]),
+        )
+        req_id = cursor.lastrowid
+        conn.commit()
+        return True, "Permintaan akses dokumen tambahan berhasil diajukan.", req_id
+    except Exception:
+        conn.rollback()
+        return False, "Gagal mengajukan permintaan akses dokumen tambahan.", None
+    finally:
+        conn.close()
+
+
+def get_incoming_supplement_requests(owner_id: int) -> list[dict]:
+    from backend.database import decrypt_report_title
+
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT sar.id, sar.evidence_id, sar.status, sar.created_at,
+                   se.report_id, se.title AS evidence_title_enc, se.file_type,
+                   r.title AS report_title_enc,
+                   u.username AS requester_username,
+                   u.role AS requester_role,
+                   ap.username AS approved_by_username
+            FROM supplemental_access_requests sar
+            JOIN supplemental_evidences se ON sar.evidence_id = se.id
+            JOIN reports r ON se.report_id = r.id
+            JOIN users u ON sar.requester_id = u.id
+            LEFT JOIN users ap ON sar.approved_by_id = ap.id
+            WHERE sar.owner_id = ?
+            ORDER BY sar.created_at DESC, sar.id DESC
+            """,
+            (owner_id,),
+        )
+        rows = [dict(r) for r in cursor.fetchall()]
+    finally:
+        conn.close()
+
+    for d in rows:
+        d["evidence_title"] = decrypt_report_title(d.pop("evidence_title_enc"))
+        d["report_title"] = decrypt_report_title(d.pop("report_title_enc"))
+    return rows
+
+
+def get_supplement_request_meta(request_id: int) -> dict | None:
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT sar.*, se.salt, se.filename, se.file_type, se.report_id,
+                   u.rsa_public_key AS requester_rsa_pub,
+                   u.username AS requester_username
+            FROM supplemental_access_requests sar
+            JOIN supplemental_evidences se ON sar.evidence_id = se.id
+            JOIN users u ON sar.requester_id = u.id
+            WHERE sar.id = ?
+            """,
+            (request_id,),
+        )
+        row = cursor.fetchone()
+    finally:
+        conn.close()
+    return dict(row) if row else None
+
+
+def _wrap_supplement_dek(dek_bytes: bytes, requester_pub_pem: str) -> tuple[str, str]:
+    share_symmetric_key = os.urandom(32)
+    wrapped, _ = crypto_utils.encrypt_data(dek_bytes, "AES", share_symmetric_key)
+    wrapped_b64 = base64.b64encode(wrapped).decode("utf-8")
+    token_b64 = encrypt_key_with_rsa(requester_pub_pem, share_symmetric_key)
+    return wrapped_b64, token_b64
+
+
+def approve_supplement_request(
+    request_id: int,
+    approver_id: int,
+    delegated_key_bytes: bytes | None = None,
+) -> tuple[bool, str, str | None]:
+    """
+    Approves a pending supplemental evidence request.
+    - Pelapor owner derives DEK from evidence salt + WBS_MASTER_KEY.
+    - An authorized teammate investigator who already claimed the DEK can also forward/approve
+      using their claimed `delegated_key_bytes`.
+    """
+    req = get_supplement_request_meta(request_id)
+    if not req:
+        return False, "Permintaan akses dokumen tambahan tidak ditemukan.", None
+    if req["status"] == "approved":
+        return False, "Permintaan ini sudah disetujui. Gunakan Buat Kode Baru jika kode hilang.", None
+    if req["status"] != "pending":
+        return False, f"Permintaan dengan status '{req['status']}' tidak dapat disetujui.", None
+    if not req["requester_rsa_pub"]:
+        return False, "Peminta belum memiliki kunci publik RSA yang valid.", None
+
+    is_owner = approver_id == req["owner_id"]
+    if is_owner:
+        dek_bytes = crypto_utils.get_report_key(req["salt"], "AES")
+    elif delegated_key_bytes is not None:
+        dek_bytes = delegated_key_bytes
+    else:
+        return False, "Anda tidak memiliki izin atau belum membuka dokumen tambahan ini untuk meneruskan akses.", None
+
+    conn = get_connection()
+    try:
+        wrapped_b64, token_b64 = _wrap_supplement_dek(dek_bytes, req["requester_rsa_pub"])
+        conn.execute(
+            """
+            UPDATE supplemental_access_requests
+            SET status = 'approved', wrapped_evidence_key = ?, approved_by_id = ?
+            WHERE id = ?
+            """,
+            (wrapped_b64, approver_id, request_id),
+        )
+        conn.commit()
+        return True, "Akses dokumen tambahan disetujui. Kode akses khusus untuk peminta telah diterbitkan.", token_b64
+    except Exception:
+        conn.rollback()
+        return False, "Gagal menyetujui permintaan akses dokumen tambahan.", None
+    finally:
+        conn.close()
+
+
+def reissue_supplement_key(
+    request_id: int,
+    approver_id: int,
+    delegated_key_bytes: bytes | None = None,
+) -> tuple[bool, str, str | None]:
+    req = get_supplement_request_meta(request_id)
+    if not req or req["status"] != "approved":
+        return False, "Hanya permintaan berstatus disetujui yang dapat dibuatkan kode baru.", None
+
+    is_owner = approver_id == req["owner_id"]
+    if is_owner:
+        dek_bytes = crypto_utils.get_report_key(req["salt"], "AES")
+    elif delegated_key_bytes is not None:
+        dek_bytes = delegated_key_bytes
+    else:
+        return False, "Anda tidak berwenang menerbitkan ulang kode akses ini.", None
+
+    conn = get_connection()
+    try:
+        wrapped_b64, token_b64 = _wrap_supplement_dek(dek_bytes, req["requester_rsa_pub"])
+        conn.execute(
+            "UPDATE supplemental_access_requests SET wrapped_evidence_key = ?, approved_by_id = ? WHERE id = ?",
+            (wrapped_b64, approver_id, request_id),
+        )
+        conn.commit()
+        return True, "Kode akses baru diterbitkan. Kode lama tidak berlaku lagi.", token_b64
+    except Exception:
+        conn.rollback()
+        return False, "Gagal menerbitkan ulang kode akses.", None
+    finally:
+        conn.close()
+
+
+def reject_supplement_request(request_id: int, actor_id: int) -> tuple[bool, str]:
+    req = get_supplement_request_meta(request_id)
+    if not req:
+        return False, "Permintaan akses tidak ditemukan."
+    if actor_id != req["owner_id"] and actor_id != req.get("approved_by_id"):
+        return False, "Anda tidak berwenang menolak atau mencabut permintaan akses ini."
+
+    conn = get_connection()
+    try:
+        conn.execute(
+            """
+            UPDATE supplemental_access_requests
+            SET status = 'rejected', wrapped_evidence_key = NULL
+            WHERE id = ?
+            """,
+            (request_id,),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return True, "Akses dokumen tambahan ditolak atau dicabut."
+
+
+def claim_supplement_access(
+    request_id: int,
+    requester_id: int,
+    requester_private_key_pem: str,
+    token_input: str,
+) -> tuple[bool, str, int | None, bytes | None]:
+    req = get_supplement_request_meta(request_id)
+    if not req or req["requester_id"] != requester_id:
+        return False, "Permintaan akses dokumen tambahan tidak ditemukan.", None, None
+    if req["status"] != "approved":
+        return False, f"Permintaan belum disetujui (status: {req['status']}).", None, None
+    if not req.get("wrapped_evidence_key"):
+        return False, "Data kunci terbungkus tidak tersedia.", None, None
+    if not token_input or not token_input.strip():
+        return False, "Mohon tempelkan kode akses yang diterima via WhatsApp atau Email.", None, None
+
+    try:
+        token = _extract_rsa_token_b64(token_input)
+        share_symmetric_key = decrypt_key_with_rsa(requester_private_key_pem, token)
+        wrapped_ct = base64.b64decode(req["wrapped_evidence_key"].encode("utf-8"))
+        dek_bytes, _ = crypto_utils.decrypt_data(wrapped_ct, "AES", share_symmetric_key)
+        return True, "Dokumen tambahan berhasil dibuka.", req["evidence_id"], dek_bytes
+    except Exception:
+        return False, "Kode akses tidak valid, bukan untuk akun ini, atau sudah diganti.", None, None
+
+
+def open_supplement_file(
+    request_id: int,
+    requester_id: int,
+    dek_bytes: bytes,
+) -> tuple[bool, str, dict | None]:
+    req = get_supplement_request_meta(request_id)
+    if not req or req["requester_id"] != requester_id or req["status"] != "approved":
+        return False, "Akses dokumen tambahan tidak lagi berlaku.", None
+
+    path = os.path.join(STORAGE_DIR, req["filename"])
+    if not os.path.isfile(path):
+        return False, "Berkas dokumen tambahan tidak ditemukan di server.", None
+
+    try:
+        with open(path, "rb") as f:
+            enc = f.read()
+        dec_bytes, _ = crypto_utils.decrypt_data(enc, "AES", dek_bytes)
+        orig_name = req["filename"][:-4] if req["filename"].endswith(".enc") else req["filename"]
+        return True, "OK", {"bytes": dec_bytes, "filename": orig_name, "file_type": req["file_type"]}
+    except Exception:
+        return False, "Gagal membuka dokumen tambahan (integritas atau kunci tidak cocok).", None

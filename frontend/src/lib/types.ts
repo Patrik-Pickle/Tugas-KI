@@ -175,3 +175,49 @@ export interface PdfVerifyResult {
   document_sha256?: string;
   message: string;
 }
+
+export interface SupplementalPeerRequest {
+  id: number;
+  requester_id: number;
+  requester_username: string;
+  created_at: string;
+}
+
+export interface SupplementalApprovedPeer {
+  id: number;
+  requester_id: number;
+  requester_username: string;
+  approved_by_username: string | null;
+}
+
+export interface SupplementalEvidenceItem {
+  id: number;
+  report_id: number;
+  owner_id: number;
+  owner_username: string;
+  title: string;
+  original_filename: string;
+  file_type: 'image' | 'pdf';
+  created_at: string;
+  my_request_id: number | null;
+  my_request_status: 'pending' | 'approved' | 'rejected' | null;
+  approved_by_username: string | null;
+  is_claimed_in_session: boolean;
+  pending_peer_requests: SupplementalPeerRequest[];
+  approved_peers: SupplementalApprovedPeer[];
+}
+
+export interface IncomingSupplementRequest {
+  id: number;
+  evidence_id: number;
+  report_id: number;
+  ticket_code: string;
+  status: 'pending' | 'approved' | 'rejected';
+  created_at: string;
+  evidence_title: string;
+  report_title: string;
+  file_type: 'image' | 'pdf';
+  requester_username: string;
+  requester_role: string;
+  approved_by_username: string | null;
+}

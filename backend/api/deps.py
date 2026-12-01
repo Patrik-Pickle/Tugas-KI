@@ -24,6 +24,8 @@ _REVOKED_JTIS: dict[str, float] = {}
 # In-memory ephemeral store for claimed Tugas 2 shared key bundles:
 # key: (user_id, request_id) -> {"bundle": bytes, "expires_at": float}
 _CLAIMED_BUNDLES: dict[tuple[int, int], dict[str, Any]] = {}
+# key: (user_id, evidence_id) -> {"key": bytes, "request_id": int, "expires_at": float}
+_CLAIMED_SUPPLEMENTS: dict[tuple[int, int], dict[str, Any]] = {}
 CLAIM_TTL_SECONDS = 60 * 30  # 30 minutes
 MAX_CLAIMED_BUNDLES = 500
 
@@ -192,9 +194,44 @@ def purge_claimed_bundles_for_user(user_id: int) -> None:
     keys = [k for k in _CLAIMED_BUNDLES if k[0] == user_id]
     for k in keys:
         _CLAIMED_BUNDLES.pop(k, None)
+    sup_keys = [k for k in _CLAIMED_SUPPLEMENTS if k[0] == user_id]
+    for k in sup_keys:
+        _CLAIMED_SUPPLEMENTS.pop(k, None)
 
 
 def purge_claimed_bundles_for_request(request_id: int) -> None:
     keys = [k for k in _CLAIMED_BUNDLES if k[1] == request_id]
     for k in keys:
         _CLAIMED_BUNDLES.pop(k, None)
+
+
+def store_claimed_supplement(user_id: int, evidence_id: int, request_id: int, key_bytes: bytes) -> None:
+    now = time.time()
+    expired = [k for k, v in _CLAIMED_SUPPLEMENTS.items() if v["expires_at"] <= now]
+    for k in expired:
+        _CLAIMED_SUPPLEMENTS.pop(k, None)
+    _CLAIMED_SUPPLEMENTS[(user_id, evidence_id)] = {
+        "key": key_bytes,
+        "request_id": request_id,
+        "expires_at": now + CLAIM_TTL_SECONDS,
+    }
+
+
+def get_claimed_supplement(user_id: int, evidence_id: int) -> bytes | None:
+    entry = _CLAIMED_SUPPLEMENTS.get((user_id, evidence_id))
+    if not entry:
+        return None
+    if time.time() > entry["expires_at"]:
+        _CLAIMED_SUPPLEMENTS.pop((user_id, evidence_id), None)
+        return None
+    return entry["key"]
+
+
+def purge_claimed_supplement(user_id: int, evidence_id: int) -> None:
+    _CLAIMED_SUPPLEMENTS.pop((user_id, evidence_id), None)
+
+
+def purge_claimed_supplement_for_request(request_id: int) -> None:
+    keys = [k for k, v in _CLAIMED_SUPPLEMENTS.items() if v.get("request_id") == request_id]
+    for k in keys:
+        _CLAIMED_SUPPLEMENTS.pop(k, None)

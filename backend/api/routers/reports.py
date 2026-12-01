@@ -3,8 +3,8 @@ import os
 import time
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
-from backend import crypto_utils, database, disposition_service, pdf_signer
-from backend.api.deps import require_pelapor
+from backend import crypto_utils, database, disposition_service, pdf_signer, sharing_service
+from backend.api.deps import get_claimed_supplement, get_current_user, require_pelapor
 from backend.api.security import (
     MAX_KTP_BYTES,
     MAX_PDF_BYTES,
@@ -235,3 +235,96 @@ def list_my_reports(user: dict = Depends(require_pelapor)):
             }
         )
     return {"reports": enriched}
+
+
+@router.post("/{report_id}/supplements")
+async def upload_supplemental_evidence(
+    report_id: int,
+    title: str = Form(...),
+    file: UploadFile = File(...),
+    user: dict = Depends(require_pelapor),
+):
+    """Pelapor mengunggah dokumen/gambar bukti tambahan terenkripsi (akses terbatas via Tugas 2)."""
+    report = database.get_report_by_id(report_id, current_user_id=user["id"], is_investigator=False)
+    if not report:
+        raise HTTPException(
+            status_code=404, detail="Laporan tidak ditemukan atau Anda bukan pemilik laporan ini."
+        )
+
+    title_clean = title.strip()
+    if not title_clean or len(title_clean) > 200:
+        raise HTTPException(status_code=400, detail="Judul dokumen tambahan wajib diisi (maks 200 karakter).")
+
+    orig_name = _safe_filename(file.filename or "bukti_tambahan.pdf", "bukti_tambahan.pdf")
+    lower = orig_name.lower()
+    if lower.endswith(ALLOWED_KTP_EXTS):
+        file_type = "image"
+        raw_bytes = await read_upload_limited(file, MAX_KTP_BYTES, "Gambar Bukti Tambahan")
+        validate_file_magic(raw_bytes, "ktp")
+    elif lower.endswith(ALLOWED_DOC_EXTS):
+        file_type = "pdf"
+        raw_bytes = await read_upload_limited(file, MAX_PDF_BYTES, "Dokumen PDF Tambahan")
+        validate_file_magic(raw_bytes, "pdf")
+    else:
+        raise HTTPException(
+            status_code=400, detail="Dokumen bukti tambahan harus berformat JPG, PNG, atau PDF."
+        )
+
+    written_path: str | None = None
+    try:
+        os.makedirs(STORAGE_DIR, exist_ok=True)
+        salt = os.urandom(16)
+        dek = crypto_utils.get_report_key(salt, "AES")
+        enc_bytes, _ = crypto_utils.encrypt_data(raw_bytes, "AES", dek)
+        enc_filename = f"sup_{report_id}_{int(time.time() * 1000)}_{orig_name}.enc"
+        written_path = os.path.join(STORAGE_DIR, enc_filename)
+        with open(written_path, "wb") as f:
+            f.write(enc_bytes)
+
+        ev_id = database.create_supplemental_evidence(
+            report_id=report_id,
+            owner_id=user["id"],
+            title=title_clean,
+            filename=enc_filename,
+            file_type=file_type,
+            salt=salt,
+        )
+        return {
+            "id": ev_id,
+            "report_id": report_id,
+            "title": title_clean,
+            "file_type": file_type,
+            "message": "Dokumen bukti tambahan berhasil diunggah dan diamankan.",
+        }
+    except HTTPException:
+        if written_path and os.path.exists(written_path):
+            try:
+                os.remove(written_path)
+            except OSError:
+                pass
+        raise
+    except Exception:
+        if written_path and os.path.exists(written_path):
+            try:
+                os.remove(written_path)
+            except OSError:
+                pass
+        logger.exception("Gagal menyimpan bukti tambahan untuk report_id=%s", report_id)
+        raise HTTPException(status_code=500, detail="Gagal menyimpan dokumen bukti tambahan.")
+
+
+@router.get("/{report_id}/supplements")
+def list_report_supplements(report_id: int, user: dict = Depends(get_current_user)):
+    is_inv = user.get("role") == "investigator"
+    report = database.get_report_by_id(report_id, current_user_id=user["id"], is_investigator=is_inv)
+    if not report:
+        raise HTTPException(status_code=404, detail="Laporan tidak ditemukan atau akses ditolak.")
+
+    items = sharing_service.list_supplements_for_report(report_id, user["id"], user["role"])
+    for item in items:
+        claimed = get_claimed_supplement(user["id"], item["id"]) is not None
+        item["is_claimed_in_session"] = claimed
+        # Only expose pending peer requests to owner or an investigator who already unlocked this file
+        if user["id"] != item["owner_id"] and not claimed:
+            item["pending_peer_requests"] = []
+    return {"supplements": items}

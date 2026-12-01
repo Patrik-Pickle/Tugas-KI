@@ -11,7 +11,7 @@ import {
 import { AppShell } from '../../components/layout/AppShell';
 import type { SidebarNavItem } from '../../components/layout/AppShell';
 import { apiJson } from '../../lib/api';
-import type { IncomingRequest } from '../../lib/types';
+import type { IncomingRequest, IncomingSupplementRequest } from '../../lib/types';
 
 const PAGE_META: Record<string, { title: string; subtitle: string }> = {
   '/pelapor/buat-laporan': {
@@ -45,12 +45,18 @@ export function PelaporLayout() {
   const [pendingIncoming, setPendingIncoming] = useState(0);
 
   useEffect(() => {
-    apiJson<{ requests: IncomingRequest[] }>('/api/sharing/incoming')
-      .then((res) => {
-        const count = (res.requests || []).filter((r) => r.status === 'pending').length;
-        setPendingIncoming(count);
-      })
-      .catch(() => {});
+    Promise.all([
+      apiJson<{ requests: IncomingRequest[] }>('/api/sharing/incoming').catch(() => ({
+        requests: [] as IncomingRequest[],
+      })),
+      apiJson<{ requests: IncomingSupplementRequest[] }>('/api/sharing/supplements/incoming').catch(
+        () => ({ requests: [] as IncomingSupplementRequest[] })
+      ),
+    ]).then(([r1, r2]) => {
+      const c1 = (r1.requests || []).filter((r) => r.status === 'pending').length;
+      const c2 = (r2.requests || []).filter((r) => r.status === 'pending').length;
+      setPendingIncoming(c1 + c2);
+    });
   }, [location.pathname]);
 
   const navItems: SidebarNavItem[] = [

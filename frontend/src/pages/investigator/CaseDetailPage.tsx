@@ -22,6 +22,7 @@ import type { CaseDetail, PdfVerifyResult } from '../../lib/types';
 import { useToast } from '../../context/ToastContext';
 import { StatusBadge } from '../../components/ui/Badges';
 import { EvidencePreviewer } from '../../components/previewers/EvidencePreviewer';
+import { SupplementalEvidenceSection } from '../../components/investigator/SupplementalEvidenceSection';
 import { SkeletonCardList } from '../../components/ui/Skeleton';
 import { CustomSelect, statusDotClass } from '../../components/ui/CustomSelect';
 
@@ -324,6 +325,9 @@ export function CaseDetailPage() {
                 />
               )}
             </section>
+
+            {/* Supplemental Evidences (Team Investigator Per-Officer RSA Sharing) */}
+            <SupplementalEvidenceSection reportId={reportId} ticketCode={detail.ticket_code} />
           </div>
 
           {/* Right 4 Cols: Integrated Disposition & Verdict Column */}

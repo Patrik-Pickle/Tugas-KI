@@ -149,6 +149,38 @@ def init_db():
         )
     ''')
 
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS supplemental_evidences (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            report_id INTEGER NOT NULL,
+            owner_id INTEGER NOT NULL,
+            title TEXT NOT NULL,
+            filename TEXT NOT NULL,
+            file_type TEXT NOT NULL,
+            salt BLOB NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (report_id) REFERENCES reports (id),
+            FOREIGN KEY (owner_id) REFERENCES users (id)
+        )
+    ''')
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS supplemental_access_requests (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            evidence_id INTEGER NOT NULL,
+            requester_id INTEGER NOT NULL,
+            owner_id INTEGER NOT NULL,
+            approved_by_id INTEGER,
+            status TEXT NOT NULL DEFAULT 'pending',
+            wrapped_evidence_key TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (evidence_id) REFERENCES supplemental_evidences (id),
+            FOREIGN KEY (requester_id) REFERENCES users (id),
+            FOREIGN KEY (owner_id) REFERENCES users (id),
+            FOREIGN KEY (approved_by_id) REFERENCES users (id)
+        )
+    ''')
+
     # Safe column migrations for pre-existing databases
     cursor.execute("PRAGMA table_info(users)")
     user_cols = {row["name"] for row in cursor.fetchall()}
@@ -166,32 +198,34 @@ def init_db():
     conn.commit()
     
     try:
-        cursor.execute("SELECT * FROM users WHERE username = ?", ("admin_investigator",))
-        admin_user = cursor.fetchone()
-        if not admin_user:
-            admin_default_pwd = os.environ.get("WBS_ADMIN_PASSWORD") or "AdminWBS2026!"
-            admin_pass_hash = hash_password(admin_default_pwd)
-            from backend.asymmetric_utils import generate_rsa_keypair
-            pub_pem, priv_pem = generate_rsa_keypair()
-            stored_priv = _maybe_encrypt_priv_for_storage(priv_pem)
-            cursor.execute(
-                "INSERT INTO users (username, password_hash, role, rsa_public_key, rsa_private_key_encrypted) VALUES (?, ?, ?, ?, ?)",
-                ("admin_investigator", admin_pass_hash, "investigator", pub_pem, stored_priv)
-            )
-            conn.commit()
-            logger.info("Akun investigator default dibuat: admin_investigator")
-        else:
-            # Check if admin has RSA keys (migration for existing database)
-            if not admin_user['rsa_public_key'] or not admin_user['rsa_private_key_encrypted']:
+        seeded_investigators = [
+            ("admin_investigator", os.environ.get("WBS_ADMIN_PASSWORD") or "AdminWBS2026!"),
+            ("investigator_2", os.environ.get("WBS_INVESTIGATOR2_PASSWORD") or "Investigator2WBS2026!"),
+        ]
+        for inv_username, inv_pwd in seeded_investigators:
+            cursor.execute("SELECT * FROM users WHERE username = ?", (inv_username,))
+            inv_user = cursor.fetchone()
+            if not inv_user:
+                inv_pass_hash = hash_password(inv_pwd)
+                from backend.asymmetric_utils import generate_rsa_keypair
+                pub_pem, priv_pem = generate_rsa_keypair()
+                stored_priv = _maybe_encrypt_priv_for_storage(priv_pem)
+                cursor.execute(
+                    "INSERT INTO users (username, password_hash, role, rsa_public_key, rsa_private_key_encrypted) VALUES (?, ?, ?, ?, ?)",
+                    (inv_username, inv_pass_hash, "investigator", pub_pem, stored_priv)
+                )
+                conn.commit()
+                logger.info("Akun investigator default dibuat: %s", inv_username)
+            elif not inv_user['rsa_public_key'] or not inv_user['rsa_private_key_encrypted']:
                 from backend.asymmetric_utils import generate_rsa_keypair
                 pub_pem, priv_pem = generate_rsa_keypair()
                 stored_priv = _maybe_encrypt_priv_for_storage(priv_pem)
                 cursor.execute(
                     "UPDATE users SET rsa_public_key = ?, rsa_private_key_encrypted = ? WHERE username = ?",
-                    (pub_pem, stored_priv, "admin_investigator")
+                    (pub_pem, stored_priv, inv_username)
                 )
                 conn.commit()
-                logger.info("RSA Keypair ditambahkan untuk admin_investigator.")
+                logger.info("RSA Keypair ditambahkan untuk %s.", inv_username)
 
         # Transparent migration: encrypt any legacy plaintext PEM private keys at rest
         if os.environ.get("WBS_MASTER_KEY"):
@@ -518,6 +552,61 @@ def get_pdf_signatures(signer_id: int | None = None, report_id: int | None = Non
         return rows
     finally:
         conn.close()
+
+
+def create_supplemental_evidence(
+    report_id: int,
+    owner_id: int,
+    title: str,
+    filename: str,
+    file_type: str,
+    salt: bytes,
+) -> int:
+    from backend import crypto_utils
+
+    title_salt = os.urandom(16)
+    title_key = crypto_utils.get_report_key(title_salt, "AES")
+    enc_title, _ = crypto_utils.encrypt_data(title.encode("utf-8"), "AES", title_key)
+    enc_title_b64 = base64.b64encode(title_salt + enc_title).decode("utf-8")
+
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            INSERT INTO supplemental_evidences (report_id, owner_id, title, filename, file_type, salt)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (report_id, owner_id, enc_title_b64, filename, file_type, salt),
+        )
+        ev_id = cursor.lastrowid
+        conn.commit()
+        return ev_id
+    finally:
+        conn.close()
+
+
+def get_supplemental_evidence_by_id(evidence_id: int):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT se.*, u.username AS owner_username
+            FROM supplemental_evidences se
+            JOIN users u ON se.owner_id = u.id
+            WHERE se.id = ?
+            """,
+            (evidence_id,),
+        )
+        row = cursor.fetchone()
+    finally:
+        conn.close()
+    if not row:
+        return None
+    d = dict(row)
+    d["title"] = decrypt_report_title(d["title"])
+    return d
 
 
 if __name__ == "__main__":
