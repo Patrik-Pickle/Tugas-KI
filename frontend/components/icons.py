@@ -118,6 +118,23 @@ SVG_PATHS = {
     "lucide:eye": (
         '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>'
         '<circle cx="12" cy="12" r="3"/>'
+    ),
+    "lucide:send": (
+        '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>'
+    ),
+    "lucide:inbox": (
+        '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/>'
+        '<path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>'
+    ),
+    "lucide:clock": (
+        '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'
+    ),
+    "lucide:x-circle": (
+        '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>'
+    ),
+    "lucide:share-2": (
+        '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>'
+        '<line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.42" x2="8.59" y1="6.51" y2="10.49"/>'
     )
 }
 
@@ -162,3 +179,8 @@ ICON_ARCHIVE = "lucide:archive"
 ICON_ARROW_RIGHT = "lucide:arrow-right"
 ICON_SEARCH = "lucide:search"
 ICON_EYE = "lucide:eye"
+ICON_SEND = "lucide:send"
+ICON_INBOX = "lucide:inbox"
+ICON_CLOCK = "lucide:clock"
+ICON_X_CIRCLE = "lucide:x-circle"
+ICON_SHARE = "lucide:share-2"

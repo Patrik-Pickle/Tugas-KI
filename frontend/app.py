@@ -18,10 +18,12 @@ import database
 import csprng_utils
 import disposition_service
 import forensic_utils
+import sharing_service
 import importlib
 
 import views.landing
 import views.auth
+import views.sharing
 import views.pelapor
 import views.investigator
 import components.header
@@ -39,6 +41,7 @@ import components.tracking_db
 importlib.reload(csprng_utils)
 importlib.reload(disposition_service)
 importlib.reload(forensic_utils)
+importlib.reload(sharing_service)
 importlib.reload(components.icons)
 importlib.reload(components.utils)
 importlib.reload(components.layout)
@@ -51,6 +54,7 @@ importlib.reload(components.tracking_db)
 
 importlib.reload(views.landing)
 importlib.reload(views.auth)
+importlib.reload(views.sharing)
 importlib.reload(views.pelapor)
 importlib.reload(views.investigator)
 

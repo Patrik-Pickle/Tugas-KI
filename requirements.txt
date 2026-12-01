@@ -1,4 +1,5 @@
 pycryptodome
+cryptography
 streamlit
 pandas
 matplotlib

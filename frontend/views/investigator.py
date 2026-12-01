@@ -191,7 +191,7 @@ def render_investigator_view():
         user_key = crypto_utils.get_report_key(report["salt"], report["cipher_used"])
     except RuntimeError as re_err:
         st.error(f"Kesalahan Kunci Master: {str(re_err)}. Harap set environment variable WBS_MASTER_KEY.")
-        render_footer()
+        st.markdown(render_footer(), unsafe_allow_html=True)
         return
 
     col_c1, col_c2 = st.columns([1, 1])
@@ -551,5 +551,5 @@ def render_investigator_view():
                 st.session_state["disp_saved"] = True
                 st.rerun()
 
-# Footer
-st.markdown(render_footer(), unsafe_allow_html=True)
+    # Footer
+    st.markdown(render_footer(), unsafe_allow_html=True)
