@@ -1,12 +1,86 @@
-import sqlite3
+import base64
+import hashlib
+import hmac
+import logging
 import os
+import sqlite3
 from backend.auth_utils import hash_password, verify_password
 
+logger = logging.getLogger(__name__)
+
 DB_NAME = "wbs_data.db"
+_RSA_AT_REST_PREFIX = "ENCv1:"
+_RSA_MASTER_WRAP_CACHE: dict[str, bytes] = {}
+
+
+def _get_rsa_master_wrap_key() -> bytes:
+    master = os.environ.get("WBS_MASTER_KEY")
+    if not master:
+        raise RuntimeError("Environment variable WBS_MASTER_KEY belum di-set.")
+    cached = _RSA_MASTER_WRAP_CACHE.get(master)
+    if cached is not None:
+        return cached
+    derived = hashlib.pbkdf2_hmac(
+        "sha256",
+        master.encode("utf-8"),
+        b"SecureReport-RSA-MasterWrap-v1",
+        100000,
+        dklen=32,
+    )
+    _RSA_MASTER_WRAP_CACHE.clear()
+    _RSA_MASTER_WRAP_CACHE[master] = derived
+    return derived
+
+
+def encrypt_private_key_at_rest(priv_pem: str) -> str:
+    """Encrypts a PEM private key with AES-256-CBC + HMAC-SHA256 using a per-key salted HKDF key."""
+    if not priv_pem:
+        return priv_pem
+    if priv_pem.startswith(_RSA_AT_REST_PREFIX):
+        return priv_pem
+    from backend import crypto_utils
+
+    master_wrap = _get_rsa_master_wrap_key()
+    salt = os.urandom(16)
+    per_key = hmac.new(master_wrap, b"rsa-priv:" + salt, hashlib.sha256).digest()
+    ct, _ = crypto_utils.encrypt_data(priv_pem.encode("utf-8"), "AES", per_key)
+    return _RSA_AT_REST_PREFIX + base64.b64encode(salt + ct).decode("ascii")
+
+
+def decrypt_private_key_at_rest(stored_value: str | None) -> tuple[str | None, bool]:
+    """
+    Returns (plaintext_pem, was_legacy_plaintext).
+    Supports transparent reading of legacy plaintext PEM rows so they can be migrated in-place.
+    """
+    if not stored_value:
+        return stored_value, False
+    if not stored_value.startswith(_RSA_AT_REST_PREFIX):
+        return stored_value, True
+    from backend import crypto_utils
+
+    raw = base64.b64decode(stored_value[len(_RSA_AT_REST_PREFIX):].encode("ascii"))
+    if len(raw) <= 16:
+        raise ValueError("Format kunci privat terenkripsi tidak valid.")
+    salt, ct = raw[:16], raw[16:]
+    master_wrap = _get_rsa_master_wrap_key()
+    per_key = hmac.new(master_wrap, b"rsa-priv:" + salt, hashlib.sha256).digest()
+    pt, _ = crypto_utils.decrypt_data(ct, "AES", per_key)
+    return pt.decode("utf-8"), False
+
+
+def _maybe_encrypt_priv_for_storage(priv_pem: str) -> str:
+    if os.environ.get("WBS_MASTER_KEY"):
+        return encrypt_private_key_at_rest(priv_pem)
+    logger.warning("WBS_MASTER_KEY belum di-set; kunci privat RSA disimpan tanpa enkripsi at-rest.")
+    return priv_pem
+
 
 def get_connection():
-    conn = sqlite3.connect(DB_NAME)
-    conn.row_factory = sqlite3.Row  
+    conn = sqlite3.connect(DB_NAME, timeout=15.0)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA journal_mode = WAL")
+    conn.execute("PRAGMA busy_timeout = 15000")
     return conn
 
 def init_db():
@@ -59,35 +133,86 @@ def init_db():
             FOREIGN KEY (user_id) REFERENCES users (id)
         )
     ''')
-    
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS pdf_signatures (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            report_id INTEGER,
+            document_type TEXT NOT NULL,
+            signer_id INTEGER NOT NULL,
+            signer_username TEXT NOT NULL,
+            signature_bytes BLOB NOT NULL,
+            byte_range TEXT NOT NULL,
+            timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (report_id) REFERENCES reports (id),
+            FOREIGN KEY (signer_id) REFERENCES users (id)
+        )
+    ''')
+
+    # Safe column migrations for pre-existing databases
+    cursor.execute("PRAGMA table_info(users)")
+    user_cols = {row["name"] for row in cursor.fetchall()}
+    if "rsa_public_key" not in user_cols:
+        cursor.execute("ALTER TABLE users ADD COLUMN rsa_public_key TEXT")
+    if "rsa_private_key_encrypted" not in user_cols:
+        cursor.execute("ALTER TABLE users ADD COLUMN rsa_private_key_encrypted TEXT")
+
+    cursor.execute("PRAGMA table_info(reports)")
+    report_cols = {row["name"] for row in cursor.fetchall()}
+    for col in ("salt", "salt_text", "salt_ktp", "salt_doc", "salt_video"):
+        if col not in report_cols:
+            cursor.execute(f"ALTER TABLE reports ADD COLUMN {col} BLOB")
+
     conn.commit()
     
-    cursor.execute("SELECT * FROM users WHERE username = ?", ("admin_investigator",))
-    admin_user = cursor.fetchone()
-    if not admin_user:
-        admin_pass_hash = hash_password("AdminWBS2026!")
-        from backend.asymmetric_utils import generate_rsa_keypair
-        pub_pem, priv_pem = generate_rsa_keypair()
-        cursor.execute(
-            "INSERT INTO users (username, password_hash, role, rsa_public_key, rsa_private_key_encrypted) VALUES (?, ?, ?, ?, ?)",
-            ("admin_investigator", admin_pass_hash, "investigator", pub_pem, priv_pem)
-        )
-        conn.commit()
-        print("[+] Akun investigator default dibuat: admin_investigator / AdminWBS2026!")
-    else:
-        # Check if admin has RSA keys (migration for existing database)
-        if not admin_user['rsa_public_key'] or not admin_user['rsa_private_key_encrypted']:
+    try:
+        cursor.execute("SELECT * FROM users WHERE username = ?", ("admin_investigator",))
+        admin_user = cursor.fetchone()
+        if not admin_user:
+            admin_default_pwd = os.environ.get("WBS_ADMIN_PASSWORD") or "AdminWBS2026!"
+            admin_pass_hash = hash_password(admin_default_pwd)
             from backend.asymmetric_utils import generate_rsa_keypair
             pub_pem, priv_pem = generate_rsa_keypair()
+            stored_priv = _maybe_encrypt_priv_for_storage(priv_pem)
             cursor.execute(
-                "UPDATE users SET rsa_public_key = ?, rsa_private_key_encrypted = ? WHERE username = ?",
-                (pub_pem, priv_pem, "admin_investigator")
+                "INSERT INTO users (username, password_hash, role, rsa_public_key, rsa_private_key_encrypted) VALUES (?, ?, ?, ?, ?)",
+                ("admin_investigator", admin_pass_hash, "investigator", pub_pem, stored_priv)
             )
             conn.commit()
-            print("[+] RSA Keypair ditambahkan untuk admin_investigator.")
+            logger.info("Akun investigator default dibuat: admin_investigator")
+        else:
+            # Check if admin has RSA keys (migration for existing database)
+            if not admin_user['rsa_public_key'] or not admin_user['rsa_private_key_encrypted']:
+                from backend.asymmetric_utils import generate_rsa_keypair
+                pub_pem, priv_pem = generate_rsa_keypair()
+                stored_priv = _maybe_encrypt_priv_for_storage(priv_pem)
+                cursor.execute(
+                    "UPDATE users SET rsa_public_key = ?, rsa_private_key_encrypted = ? WHERE username = ?",
+                    (pub_pem, stored_priv, "admin_investigator")
+                )
+                conn.commit()
+                logger.info("RSA Keypair ditambahkan untuk admin_investigator.")
 
-    conn.close()
-    print("[+] Database SQLite berhasil diinisialisasi!")
+        # Transparent migration: encrypt any legacy plaintext PEM private keys at rest
+        if os.environ.get("WBS_MASTER_KEY"):
+            cursor.execute(
+                "SELECT id, rsa_private_key_encrypted FROM users WHERE rsa_private_key_encrypted IS NOT NULL"
+            )
+            migrated = 0
+            for row in cursor.fetchall():
+                raw_priv = row["rsa_private_key_encrypted"]
+                if raw_priv and not raw_priv.startswith(_RSA_AT_REST_PREFIX):
+                    enc_priv = encrypt_private_key_at_rest(raw_priv)
+                    cursor.execute(
+                        "UPDATE users SET rsa_private_key_encrypted = ? WHERE id = ?",
+                        (enc_priv, row["id"]),
+                    )
+                    migrated += 1
+            if migrated:
+                conn.commit()
+                logger.info("Migrasi enkripsi at-rest selesai untuk %d kunci privat RSA.", migrated)
+    finally:
+        conn.close()
 
 # Fungsi Authentication
 
@@ -100,13 +225,12 @@ def register_user(username, password, role="pelapor"):
     # Generate RSA keypair for the new user (Tugas 2)
     from backend.asymmetric_utils import generate_rsa_keypair
     pub_pem, priv_pem = generate_rsa_keypair()
+    stored_priv = _maybe_encrypt_priv_for_storage(priv_pem)
     
-    # NOTE: In a full password-derived wrapper scheme, priv_pem can be encrypted 
-    # using PBKDF2/derived password. For now, we store them directly or in PEM format.
     try:
         cursor.execute(
             "INSERT INTO users (username, password_hash, role, rsa_public_key, rsa_private_key_encrypted) VALUES (?, ?, ?, ?, ?)",
-            (username, hashed_pwd, role, pub_pem, priv_pem)
+            (username, hashed_pwd, role, pub_pem, stored_priv)
         )
         conn.commit()
         return True, "Registrasi berhasil!"
@@ -115,39 +239,57 @@ def register_user(username, password, role="pelapor"):
     finally:
         conn.close()
 
-def authenticate_user(username, password):
-    conn = get_connection()
-    cursor = conn.cursor()
-    
-    cursor.execute("SELECT * FROM users WHERE username = ?", (username,))
-    user = cursor.fetchone()
-    conn.close()
-    
-    if user and verify_password(user['password_hash'], password):
-        # Ensure user has RSA keypair (lazy generation for pre-existing users before migration)
-        if not user['rsa_public_key'] or not user['rsa_private_key_encrypted']:
-            conn_fix = get_connection()
-            from backend.asymmetric_utils import generate_rsa_keypair
-            pub_pem, priv_pem = generate_rsa_keypair()
+def _hydrate_user_row(row_dict: dict) -> dict:
+    """Ensures user has an RSA keypair and decrypts rsa_private_key_encrypted transparently."""
+    if not row_dict.get("rsa_public_key") or not row_dict.get("rsa_private_key_encrypted"):
+        from backend.asymmetric_utils import generate_rsa_keypair
+        pub_pem, priv_pem = generate_rsa_keypair()
+        stored_priv = _maybe_encrypt_priv_for_storage(priv_pem)
+        conn_fix = get_connection()
+        try:
             conn_fix.execute(
                 "UPDATE users SET rsa_public_key = ?, rsa_private_key_encrypted = ? WHERE id = ?",
-                (pub_pem, priv_pem, user['id'])
+                (pub_pem, stored_priv, row_dict["id"]),
             )
             conn_fix.commit()
+        finally:
             conn_fix.close()
-            # Re-fetch user
-            conn_fix2 = get_connection()
-            cursor_fix2 = conn_fix2.cursor()
-            cursor_fix2.execute("SELECT * FROM users WHERE id = ?", (user['id'],))
-            user = cursor_fix2.fetchone()
-            conn_fix2.close()
+        row_dict["rsa_public_key"] = pub_pem
+        row_dict["rsa_private_key_encrypted"] = priv_pem
+        return row_dict
 
+    priv_pem, was_legacy = decrypt_private_key_at_rest(row_dict["rsa_private_key_encrypted"])
+    if was_legacy and priv_pem and os.environ.get("WBS_MASTER_KEY"):
+        enc_priv = encrypt_private_key_at_rest(priv_pem)
+        conn_mig = get_connection()
+        try:
+            conn_mig.execute(
+                "UPDATE users SET rsa_private_key_encrypted = ? WHERE id = ?",
+                (enc_priv, row_dict["id"]),
+            )
+            conn_mig.commit()
+        finally:
+            conn_mig.close()
+    row_dict["rsa_private_key_encrypted"] = priv_pem
+    return row_dict
+
+def authenticate_user(username, password):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM users WHERE username = ?", (username,))
+        user = cursor.fetchone()
+    finally:
+        conn.close()
+    
+    if user and verify_password(user['password_hash'], password):
+        hydrated = _hydrate_user_row(dict(user))
         return {
-            "id": user['id'],
-            "username": user['username'],
-            "role": user['role'],
-            "rsa_public_key": user['rsa_public_key'],
-            "rsa_private_key_encrypted": user['rsa_private_key_encrypted']
+            "id": hydrated['id'],
+            "username": hydrated['username'],
+            "role": hydrated['role'],
+            "rsa_public_key": hydrated['rsa_public_key'],
+            "rsa_private_key_encrypted": hydrated['rsa_private_key_encrypted']
         }
     return None
 
@@ -281,6 +423,102 @@ def get_report_by_id(report_id, current_user_id=None, is_investigator=False):
             d['salt_video'] = d['salt']
         return d
     return None
+
+
+def get_user_by_id(user_id: int):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,))
+        row = cursor.fetchone()
+    finally:
+        conn.close()
+    if not row:
+        return None
+    return _hydrate_user_row(dict(row))
+
+
+def get_user_by_username(username: str):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM users WHERE username = ?", (username,))
+        row = cursor.fetchone()
+    finally:
+        conn.close()
+    if not row:
+        return None
+    return _hydrate_user_row(dict(row))
+
+
+def list_users_public():
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT id, username, role, rsa_public_key, created_at FROM users ORDER BY username ASC"
+        )
+        rows = [dict(r) for r in cursor.fetchall()]
+    finally:
+        conn.close()
+    return rows
+
+
+def save_pdf_signature(
+    report_id: int | None,
+    document_type: str,
+    signer_id: int,
+    signer_username: str,
+    signature_bytes: bytes,
+    byte_range: str,
+) -> int:
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            INSERT INTO pdf_signatures (
+                report_id, document_type, signer_id, signer_username, signature_bytes, byte_range
+            ) VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (report_id, document_type, signer_id, signer_username, signature_bytes, byte_range),
+        )
+        sig_id = cursor.lastrowid
+        conn.commit()
+        return sig_id
+    finally:
+        conn.close()
+
+
+def get_pdf_signatures(signer_id: int | None = None, report_id: int | None = None):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        clauses = []
+        params = []
+        if signer_id is not None:
+            clauses.append("signer_id = ?")
+            params.append(signer_id)
+        if report_id is not None:
+            clauses.append("report_id = ?")
+            params.append(report_id)
+        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        cursor.execute(
+            f"""
+            SELECT id, report_id, document_type, signer_id, signer_username,
+                   hex(substr(signature_bytes, 1, 16)) as signature_preview,
+                   byte_range, timestamp
+            FROM pdf_signatures
+            {where}
+            ORDER BY timestamp DESC, id DESC
+            """,
+            params,
+        )
+        rows = [dict(r) for r in cursor.fetchall()]
+        return rows
+    finally:
+        conn.close()
+
 
 if __name__ == "__main__":
     init_db()

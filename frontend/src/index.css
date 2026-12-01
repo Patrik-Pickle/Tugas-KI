@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Merriweather", Georgia, serif;
+  --font-sans: "Montserrat", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-primary: #1D4ED8;
+  --color-primary-hover: #1E40AF;
+  --color-primary-soft: #EFF6FF;
+  --color-primary-border: #BFDBFE;
+
+  --color-surface: #F8FAFC;
+  --color-surface-card: #FFFFFF;
+  --color-surface-low: #F1F5F9;
+
+  --color-ink: #0B0F19;
+  --color-ink-body: #1F2937;
+  --color-ink-muted: #475569;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-surface);
+    color: var(--color-ink-body);
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-serif);
+    color: var(--color-ink);
+  }
+
+  code, pre, .font-telemetry {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.sovereign-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(11, 15, 25, 0.04);
+}
+
+.sovereign-card-interactive {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(11, 15, 25, 0.04);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.sovereign-card-interactive:hover {
+  border-color: #BFDBFE;
+  box-shadow: 0 8px 20px -6px rgba(11, 15, 25, 0.08), 0 2px 6px -2px rgba(11, 15, 25, 0.04);
+  transform: translateY(-1px);
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-slide-up {
+  animation: slideInUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-in {
+  animation: fadeIn 200ms ease-out both;
+}
+
+/* Signature Architectural Blueprint Grid Surfaces */
+.bg-arch-grid {
+  background-color: #FFFFFF;
+  background-image:
+    linear-gradient(to right, rgba(203, 213, 225, 0.42) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(203, 213, 225, 0.42) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-arch-grid-subtle {
+  background-color: #FFFFFF;
+  background-image:
+    linear-gradient(to right, rgba(226, 232, 240, 0.4) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(226, 232, 240, 0.4) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-arch-grid-slate {
+  background-color: #F1F5F9;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+  background-size: 48px 48px;
+}

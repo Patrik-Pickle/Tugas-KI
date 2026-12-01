@@ -1,39 +1,65 @@
-__pycache__/
-*.pyc
-
-storage/*
-!storage/.gitkeep
-sample_data/*
-!sample_data/.gitkeep
-
-.env
-*.db
-*.sqlite3
-
-tempCodeRunnerFile.py
-wbs_data.db
-storage/*.enc
-.vscode/
-DESIGN.md
-design.md_sovereign_trust.md
-penugasan.md
-
-# Virtual environment
-venv/
-.venv/
-env/
-
-# Secret / konfigurasi lokal
+# === Rahasia, Kredensial, & Kunci Kriptografi (WAJIB TIDAK DI-PUSH) ===
 .env
 .env.*
+!.env.example
 .streamlit/secrets.toml
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
 
-# OS / editor
-.DS_Store
-Thumbs.db
-.idea/
-
-# Database tambahan (SQLite journal)
+# === Database SQLite & Cadangan ===
+wbs_data.db
+*.db
 *.db-journal
 *.db-wal
 *.db-shm
+*.sqlite
+*.sqlite3
+*.bak
+
+# === Berkas Bukti Terenkripsi & Data Sampel ===
+storage/*
+!storage/.gitkeep
+*.enc
+sample_data/*
+!sample_data/.gitkeep
+
+# === Python & Virtual Environment ===
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+tempCodeRunnerFile.py
+
+# === Frontend Node / Vite / TypeScript ===
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+npm-debug.log*
+
+# === Log, OS, Editor, & Artefak Sementara ===
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+nul
+.vscode/
+.idea/
+
+# === Catatan & Spesifikasi Lokal ===
+DESIGN.md
+design.md_sovereign_trust.md
+penugasan.md
+FRONTEND.md
+frontend_tugas2.md
+frontend_tugas3.md
+chat_history_antigravity.md

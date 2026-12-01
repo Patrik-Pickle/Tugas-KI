@@ -42,10 +42,14 @@ VERDICT_CHOICES = [
 
 def get_db_connection():
     """
-    Mengembalikan koneksi ke SQLite database wbs_data.db dengan Row factory.
+    Mengembalikan koneksi ke SQLite database wbs_data.db dengan Row factory,
+    WAL mode, foreign_keys aktif, dan busy_timeout.
     """
-    conn = sqlite3.connect(DB_NAME)
+    conn = sqlite3.connect(DB_NAME, timeout=15.0)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA journal_mode = WAL")
+    conn.execute("PRAGMA busy_timeout = 15000")
     return conn
 
 def init_tracking_db():
@@ -54,48 +58,49 @@ def init_tracking_db():
     decision_number, verdict_category, dan tracking_token tersedia.
     """
     conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS report_dispositions (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            report_id INTEGER UNIQUE NOT NULL,
-            status TEXT NOT NULL DEFAULT 'Menunggu Penelaahan',
-            notes TEXT DEFAULT '',
-            decision_number TEXT DEFAULT '',
-            verdict_category TEXT DEFAULT '',
-            tracking_token TEXT DEFAULT '',
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (report_id) REFERENCES reports (id)
-        )
-    """)
-    conn.commit()
-
-    # Validasi migrasi kolom tambahan jika tabel sudah ada dari versi sebelumnya
-    cursor.execute("PRAGMA table_info(report_dispositions)")
-    existing_columns = [row["name"] for row in cursor.fetchall()]
-
-    if "decision_number" not in existing_columns:
-        cursor.execute("ALTER TABLE report_dispositions ADD COLUMN decision_number TEXT DEFAULT ''")
+    try:
+        cursor = conn.cursor()
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS report_dispositions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                report_id INTEGER UNIQUE NOT NULL,
+                status TEXT NOT NULL DEFAULT 'Menunggu Penelaahan',
+                notes TEXT DEFAULT '',
+                decision_number TEXT DEFAULT '',
+                verdict_category TEXT DEFAULT '',
+                tracking_token TEXT DEFAULT '',
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (report_id) REFERENCES reports (id)
+            )
+        """)
         conn.commit()
 
-    if "verdict_category" not in existing_columns:
-        cursor.execute("ALTER TABLE report_dispositions ADD COLUMN verdict_category TEXT DEFAULT ''")
-        conn.commit()
+        # Validasi migrasi kolom tambahan jika tabel sudah ada dari versi sebelumnya
+        cursor.execute("PRAGMA table_info(report_dispositions)")
+        existing_columns = [row["name"] for row in cursor.fetchall()]
 
-    if "tracking_token" not in existing_columns:
-        cursor.execute("ALTER TABLE report_dispositions ADD COLUMN tracking_token TEXT DEFAULT ''")
-        conn.commit()
+        if "decision_number" not in existing_columns:
+            cursor.execute("ALTER TABLE report_dispositions ADD COLUMN decision_number TEXT DEFAULT ''")
+            conn.commit()
 
-    # Backfill tracking_token untuk baris yang belum memiliki token CSPRNG
-    cursor.execute("SELECT id, tracking_token FROM report_dispositions WHERE tracking_token IS NULL OR tracking_token = ''")
-    rows_to_backfill = cursor.fetchall()
-    for row in rows_to_backfill:
-        new_token = generate_csprng_ticket()
-        cursor.execute("UPDATE report_dispositions SET tracking_token = ? WHERE id = ?", (new_token, row["id"]))
-    if rows_to_backfill:
-        conn.commit()
+        if "verdict_category" not in existing_columns:
+            cursor.execute("ALTER TABLE report_dispositions ADD COLUMN verdict_category TEXT DEFAULT ''")
+            conn.commit()
 
-    conn.close()
+        if "tracking_token" not in existing_columns:
+            cursor.execute("ALTER TABLE report_dispositions ADD COLUMN tracking_token TEXT DEFAULT ''")
+            conn.commit()
+
+        # Backfill tracking_token untuk baris yang belum memiliki token CSPRNG
+        cursor.execute("SELECT id, tracking_token FROM report_dispositions WHERE tracking_token IS NULL OR tracking_token = ''")
+        rows_to_backfill = cursor.fetchall()
+        for row in rows_to_backfill:
+            new_token = generate_csprng_ticket()
+            cursor.execute("UPDATE report_dispositions SET tracking_token = ? WHERE id = ?", (new_token, row["id"]))
+        if rows_to_backfill:
+            conn.commit()
+    finally:
+        conn.close()
 
 def get_report_disposition(report_id: int) -> dict:
     """
@@ -104,21 +109,8 @@ def get_report_disposition(report_id: int) -> dict:
     lengkap dengan tracking_token berbasis CSPRNG.
     """
     conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute("""
-        SELECT status, notes, decision_number, verdict_category, tracking_token, updated_at
-        FROM report_dispositions
-        WHERE report_id = ?
-    """, (report_id,))
-    row = cursor.fetchone()
-
-    if not row:
-        token = generate_csprng_ticket()
-        cursor.execute("""
-            INSERT OR IGNORE INTO report_dispositions (report_id, status, notes, decision_number, verdict_category, tracking_token)
-            VALUES (?, 'Menunggu Penelaahan', '', '', '', ?)
-        """, (report_id, token))
-        conn.commit()
+    try:
+        cursor = conn.cursor()
         cursor.execute("""
             SELECT status, notes, decision_number, verdict_category, tracking_token, updated_at
             FROM report_dispositions
@@ -126,26 +118,37 @@ def get_report_disposition(report_id: int) -> dict:
         """, (report_id,))
         row = cursor.fetchone()
 
-    conn.close()
-
-    if row:
-        token_val = row["tracking_token"]
-        if not token_val:
-            token_val = generate_csprng_ticket()
-            conn = get_db_connection()
-            c2 = conn.cursor()
-            c2.execute("UPDATE report_dispositions SET tracking_token = ? WHERE report_id = ?", (token_val, report_id))
+        if not row:
+            token = generate_csprng_ticket()
+            cursor.execute("""
+                INSERT OR IGNORE INTO report_dispositions (report_id, status, notes, decision_number, verdict_category, tracking_token)
+                VALUES (?, 'Menunggu Penelaahan', '', '', '', ?)
+            """, (report_id, token))
             conn.commit()
-            conn.close()
+            cursor.execute("""
+                SELECT status, notes, decision_number, verdict_category, tracking_token, updated_at
+                FROM report_dispositions
+                WHERE report_id = ?
+            """, (report_id,))
+            row = cursor.fetchone()
 
-        return {
-            "status": row["status"] or STATUS_PENDING,
-            "notes": row["notes"] or "",
-            "decision_number": row["decision_number"] or "",
-            "verdict_category": row["verdict_category"] or "",
-            "tracking_token": token_val,
-            "updated_at": row["updated_at"] or ""
-        }
+        if row:
+            token_val = row["tracking_token"]
+            if not token_val:
+                token_val = generate_csprng_ticket()
+                cursor.execute("UPDATE report_dispositions SET tracking_token = ? WHERE report_id = ?", (token_val, report_id))
+                conn.commit()
+
+            return {
+                "status": row["status"] or STATUS_PENDING,
+                "notes": row["notes"] or "",
+                "decision_number": row["decision_number"] or "",
+                "verdict_category": row["verdict_category"] or "",
+                "tracking_token": token_val,
+                "updated_at": row["updated_at"] or ""
+            }
+    finally:
+        conn.close()
     
     return {
         "status": STATUS_PENDING,
@@ -171,19 +174,21 @@ def update_report_disposition(
     token = existing.get("tracking_token") or generate_csprng_ticket()
 
     conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute("""
-        INSERT INTO report_dispositions (report_id, status, notes, decision_number, verdict_category, tracking_token, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-        ON CONFLICT(report_id) DO UPDATE SET
-            status = excluded.status,
-            notes = excluded.notes,
-            decision_number = excluded.decision_number,
-            verdict_category = excluded.verdict_category,
-            updated_at = CURRENT_TIMESTAMP
-    """, (report_id, status, notes, decision_number, verdict_category, token))
-    conn.commit()
-    conn.close()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("""
+            INSERT INTO report_dispositions (report_id, status, notes, decision_number, verdict_category, tracking_token, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+            ON CONFLICT(report_id) DO UPDATE SET
+                status = excluded.status,
+                notes = excluded.notes,
+                decision_number = excluded.decision_number,
+                verdict_category = excluded.verdict_category,
+                updated_at = CURRENT_TIMESTAMP
+        """, (report_id, status, notes, decision_number, verdict_category, token))
+        conn.commit()
+    finally:
+        conn.close()
     return True
 
 def find_report_for_tracking(query_code: str):
@@ -195,27 +200,28 @@ def find_report_for_tracking(query_code: str):
     report_id = None
 
     conn = get_db_connection()
-    cursor = conn.cursor()
+    try:
+        cursor = conn.cursor()
 
-    # Cek pencarian berdasarkan tracking_token CSPRNG
-    cursor.execute("""
-        SELECT report_id FROM report_dispositions WHERE tracking_token = ?
-    """, (clean_code,))
-    disp_match = cursor.fetchone()
-    if disp_match:
-        report_id = disp_match["report_id"]
+        # Cek pencarian berdasarkan tracking_token CSPRNG
+        cursor.execute("""
+            SELECT report_id FROM report_dispositions WHERE tracking_token = ?
+        """, (clean_code,))
+        disp_match = cursor.fetchone()
+        if disp_match:
+            report_id = disp_match["report_id"]
 
-    if not report_id:
+        if not report_id:
+            return None
+
+        cursor.execute("""
+            SELECT id, title, cipher_used, created_at
+            FROM reports
+            WHERE id = ?
+        """, (report_id,))
+        report = cursor.fetchone()
+    finally:
         conn.close()
-        return None
-
-    cursor.execute("""
-        SELECT id, title, cipher_used, created_at
-        FROM reports
-        WHERE id = ?
-    """, (report_id,))
-    report = cursor.fetchone()
-    conn.close()
 
     if not report:
         return None

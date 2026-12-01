@@ -1,8 +1,12 @@
 pycryptodome
 cryptography
-streamlit
+fastapi
+uvicorn[standard]
+python-multipart
+pyjwt
 pandas
 matplotlib
 pillow
 psutil
 python-dotenv
+httpx

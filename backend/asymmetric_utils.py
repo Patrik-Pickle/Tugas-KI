@@ -29,8 +29,8 @@ def generate_rsa_keypair(public_exponent: int = 65537, key_size: int = 2048) -> 
         format=serialization.PublicFormat.SubjectPublicKeyInfo
     ).decode('utf-8')
     
-    # Serialize Private Key to PEM (PKCS#8 unencrypted format; note: password/passphrase encryption
-    # can be applied at the storage layer or higher-level auth helper if desired)
+    # Serialize Private Key to PKCS#8 PEM; persistence layer (backend/database.py)
+    # encrypts it at rest with AES-256-CBC + HMAC-SHA256 (ENCv1:) before storing in SQLite.
     private_pem = private_key.private_bytes(
         encoding=serialization.Encoding.PEM,
         format=serialization.PrivateFormat.PKCS8,
