@@ -41,16 +41,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           {items.map((t) => {
             const style =
               t.kind === 'success'
-                ? 'bg-white text-[#0F172A] border border-slate-200 border-l-4 border-l-[#059669]'
+                ? 'bg-white text-[#0F172A] border border-slate-200 border-l-4 border-l-[#15803D]'
                 : t.kind === 'error'
                   ? 'bg-white text-[#991B1B] border border-[#FECACA] border-l-4 border-l-[#DC2626]'
-                  : 'bg-white text-[#1E3A8A] border border-[#BFDBFE] border-l-4 border-l-[#1D4ED8]';
+                  : 'bg-white text-brand-dark border border-brand-border border-l-4 border-l-brand';
             const iconColor =
               t.kind === 'success'
-                ? 'text-[#059669]'
+                ? 'text-[#15803D]'
                 : t.kind === 'error'
                   ? 'text-[#DC2626]'
-                  : 'text-[#1D4ED8]';
+                  : 'text-brand';
             const Icon =
               t.kind === 'success' ? CheckCircle2 : t.kind === 'error' ? AlertCircle : Info;
             return (

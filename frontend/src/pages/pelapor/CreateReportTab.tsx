@@ -113,7 +113,7 @@ export function CreateReportTab() {
         <motion.div
           animate={{ width: `${progressPct}%` }}
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className={`h-full transition-colors ${isReady ? 'bg-[#059669]' : 'bg-[#1D4ED8]'}`}
+          className={`h-full transition-colors ${isReady ? 'bg-[#15803D]' : 'bg-brand'}`}
         />
       </div>
 
@@ -125,10 +125,10 @@ export function CreateReportTab() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={SPRING_SNAPPY}
-            className="border-b border-[#A7F3D0] bg-[#ECFDF5] px-6 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 overflow-hidden"
+            className="border-b border-[#BBF7D0] bg-[#F0FDF4] px-6 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 overflow-hidden"
           >
             <div className="space-y-1">
-              <div className="text-sm font-bold text-[#059669] flex items-center gap-2">
+              <div className="text-sm font-bold text-[#15803D] flex items-center gap-2">
                 <motion.span
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
@@ -138,14 +138,14 @@ export function CreateReportTab() {
                 </motion.span>
                 <span>Laporan Anda Berhasil Diterima & Diamankan</span>
               </div>
-              <p className="text-xs text-[#065F46]">
+              <p className="text-xs text-[#14532D]">
                 Simpan nomor tiket berikut untuk melacak perkembangan laporan Anda:
               </p>
-              <div className="font-telemetry text-xl font-bold text-[#0B0F19] pt-0.5">
+              <div className="font-telemetry text-xl font-bold text-ink pt-0.5">
                 {result.ticket_code}
               </div>
               {result.pdf_signed && (
-                <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-[#059669]">
+                <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-[#15803D]">
                   <BadgeCheck className="w-3.5 h-3.5" />
                   <span>Dokumen PDF disahkan atas nama {user?.username}</span>
                 </div>
@@ -156,14 +156,14 @@ export function CreateReportTab() {
                 whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={copyTicket}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-[#A7F3D0] text-[#059669] hover:bg-[#F0FDF4] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-[#BBF7D0] text-[#15803D] hover:bg-[#F0FDF4] cursor-pointer"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? 'Tersalin' : 'Salin Tiket'}</span>
               </motion.button>
               <Link
                 to="/pelapor/riwayat"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#059669] text-white hover:bg-[#047857]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#15803D] text-white hover:bg-[#166534]"
               >
                 <span>Lihat Riwayat</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -195,7 +195,7 @@ export function CreateReportTab() {
               <StepBadge step={1} title="Informasi & Kronologi Kejadian" />
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#0B0F19] mb-1.5">
+                  <label className="block text-xs font-semibold text-ink mb-1.5">
                     Judul / Pokok Pengaduan
                   </label>
                   <input
@@ -203,23 +203,23 @@ export function CreateReportTab() {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Contoh: Dugaan Penyalahgunaan Wewenang Proyek Pengadaan..."
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-[#0B0F19] focus:outline-none focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#DBEAFE] transition-shadow"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-ink focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand-ring transition-shadow"
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-semibold text-[#0B0F19]">
+                    <label className="text-xs font-semibold text-ink">
                       Kronologi Lengkap Peristiwa
                     </label>
-                    <span className="text-[11px] text-[#475569]">{chronology.length} karakter</span>
+                    <span className="text-[11px] text-ink-muted">{chronology.length} karakter</span>
                   </div>
                   <textarea
                     rows={6}
                     value={chronology}
                     onChange={(e) => setChronology(e.target.value)}
                     placeholder="Tuliskan rincian waktu kejadian, lokasi, pihak yang terlibat, serta kronologi lengkap..."
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-[#0B0F19] focus:outline-none focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#DBEAFE] transition-shadow"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-ink focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand-ring transition-shadow"
                   />
                 </div>
               </div>
@@ -227,7 +227,7 @@ export function CreateReportTab() {
 
             <div className="border-t border-slate-200/80 pt-6">
               <StepBadge step={2} title="Lampirkan 3 Berkas Bukti Pendukung" />
-              <p className="text-xs text-[#475569] mb-4">
+              <p className="text-xs text-ink-muted mb-4">
                 Seret berkas langsung dari perangkat Anda atau klik kotak untuk memilih file. Foto
                 KTP akan langsung menampilkan pratinjau.
               </p>
@@ -274,7 +274,7 @@ export function CreateReportTab() {
               type="submit"
               disabled={submitting}
               className={`w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold text-white shadow-xs transition-colors cursor-pointer disabled:opacity-60 ${
-                isReady ? 'bg-[#059669] hover:bg-[#047857]' : 'bg-[#1D4ED8] hover:bg-[#1E40AF]'
+                isReady ? 'bg-[#15803D] hover:bg-[#166534]' : 'bg-brand hover:bg-brand-hover'
               }`}
             >
               {submitting ? (
@@ -296,15 +296,15 @@ export function CreateReportTab() {
           <aside className="xl:col-span-4 bg-slate-50/70 p-6 sm:p-8 flex flex-col justify-between gap-8">
             <div className="space-y-6">
               <div>
-                <div className="flex items-center justify-between text-xs font-bold text-[#0B0F19] mb-1">
+                <div className="flex items-center justify-between text-xs font-bold text-ink mb-1">
                   <span>Kelengkapan Laporan</span>
                   <span
-                    className={`font-telemetry ${isReady ? 'text-[#059669]' : 'text-[#1D4ED8]'}`}
+                    className={`font-telemetry ${isReady ? 'text-[#15803D]' : 'text-brand'}`}
                   >
                     {progressPct}%
                   </span>
                 </div>
-                <p className="text-[11px] text-[#475569]">
+                <p className="text-[11px] text-ink-muted">
                   {isReady
                     ? 'Seluruh bagian wajib telah siap dikirim.'
                     : `Lengkapi ${checklist.length - completedCount} bagian lagi sebelum mengirim.`}
@@ -319,7 +319,7 @@ export function CreateReportTab() {
                       transition={{ duration: 0.25 }}
                       className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                         item.done
-                          ? 'bg-[#059669] text-white'
+                          ? 'bg-[#15803D] text-white'
                           : 'bg-white border border-slate-300 text-slate-300'
                       }`}
                     >
@@ -327,7 +327,7 @@ export function CreateReportTab() {
                     </motion.div>
                     <span
                       className={`transition-colors ${
-                        item.done ? 'text-[#0B0F19] font-semibold' : 'text-[#475569]'
+                        item.done ? 'text-ink font-semibold' : 'text-ink-muted'
                       }`}
                     >
                       {item.label}
@@ -337,20 +337,20 @@ export function CreateReportTab() {
               </ul>
 
               <div className="pt-5 border-t border-slate-200/80 space-y-2.5">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#0B0F19]">
-                  <ShieldCheck className="w-4 h-4 text-[#1D4ED8]" />
+                <div className="flex items-center gap-2 text-xs font-bold text-ink">
+                  <ShieldCheck className="w-4 h-4 text-brand" />
                   <span>Pelindungan Pelapor</span>
                 </div>
-                <p className="text-xs text-[#475569] leading-relaxed">
+                <p className="text-xs text-ink-muted leading-relaxed">
                   Seluruh laporan dan lampiran diamankan otomatis oleh sistem dan dilindungi penuh
                   oleh <strong>UU No. 27 Tahun 2022</strong> tentang Pelindungan Data Pribadi.
                 </p>
               </div>
             </div>
 
-            <div className="text-[11px] text-[#475569] pt-4 border-t border-slate-200/80">
+            <div className="text-[11px] text-ink-muted pt-4 border-t border-slate-200/80">
               Butuh melihat laporan yang sudah pernah dikirim?{' '}
-              <Link to="/pelapor/riwayat" className="text-[#1D4ED8] font-semibold hover:underline">
+              <Link to="/pelapor/riwayat" className="text-brand font-semibold hover:underline">
                 Buka Riwayat Laporan
               </Link>
             </div>

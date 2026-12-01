@@ -5,18 +5,26 @@
   --font-sans: "Montserrat", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-primary: #1D4ED8;
-  --color-primary-hover: #1E40AF;
-  --color-primary-soft: #EFF6FF;
-  --color-primary-border: #BFDBFE;
+  /* Brand Palette: Deep Teal & Soft Slate */
+  --color-brand: #0F766E;
+  --color-brand-hover: #115E59;
+  --color-brand-dark: #134E4A;
+  --color-brand-soft: #F0FDFA;
+  --color-brand-border: #99F6E4;
+  --color-brand-ring: #CCFBF1;
+
+  --color-primary: #0F766E;
+  --color-primary-hover: #115E59;
+  --color-primary-soft: #F0FDFA;
+  --color-primary-border: #99F6E4;
 
   --color-surface: #F8FAFC;
   --color-surface-card: #FFFFFF;
   --color-surface-low: #F1F5F9;
 
-  --color-ink: #0B0F19;
+  --color-ink: #111827;
   --color-ink-body: #1F2937;
-  --color-ink-muted: #475569;
+  --color-ink-muted: #4B5563;
 }
 
 @layer base {
@@ -57,8 +65,8 @@
 }
 
 .sovereign-card-interactive:hover {
-  border-color: #BFDBFE;
-  box-shadow: 0 8px 20px -6px rgba(11, 15, 25, 0.08), 0 2px 6px -2px rgba(11, 15, 25, 0.04);
+  border-color: var(--color-brand-border);
+  box-shadow: 0 8px 20px -6px rgba(15, 118, 110, 0.12), 0 2px 6px -2px rgba(17, 24, 39, 0.04);
   transform: translateY(-1px);
 }
 

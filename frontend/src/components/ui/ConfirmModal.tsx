@@ -47,30 +47,30 @@ export function ConfirmModal({
               <div className="flex items-center gap-2.5">
                 <div
                   className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                    danger ? 'bg-[#FEF2F2] text-[#DC2626]' : 'bg-[#EFF6FF] text-[#1D4ED8]'
+                    danger ? 'bg-[#FEF2F2] text-[#DC2626]' : 'bg-brand-soft text-brand'
                   }`}
                 >
                   <AlertTriangle className="w-5 h-5" />
                 </div>
-                <h3 className="font-editorial text-base font-bold text-[#0B0F19]">{title}</h3>
+                <h3 className="font-editorial text-base font-bold text-ink">{title}</h3>
               </div>
               <button
                 type="button"
                 onClick={onCancel}
-                className="p-1 rounded-md text-[#475569] hover:bg-slate-100 cursor-pointer"
+                className="p-1 rounded-md text-ink-muted hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs text-[#475569] leading-relaxed">{description}</p>
+            <p className="text-xs text-ink-muted leading-relaxed">{description}</p>
 
             <div className="flex items-center justify-end gap-2.5 pt-2">
               <motion.button
                 whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={onCancel}
-                className="px-4 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-[#0B0F19] hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-ink hover:bg-slate-50 cursor-pointer"
               >
                 Batal
               </motion.button>
@@ -79,7 +79,7 @@ export function ConfirmModal({
                 type="button"
                 onClick={onConfirm}
                 className={`px-4 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer ${
-                  danger ? 'bg-[#DC2626] hover:bg-[#B91C1C]' : 'bg-[#1D4ED8] hover:bg-[#1E40AF]'
+                  danger ? 'bg-[#DC2626] hover:bg-[#B91C1C]' : 'bg-brand hover:bg-brand-hover'
                 }`}
               >
                 {confirmLabel}

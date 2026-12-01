@@ -5,14 +5,14 @@ type Variant = 'blue' | 'emerald' | 'amber' | 'red';
 
 const STYLES: Record<Variant, { wrap: string; title: string; icon: ReactNode }> = {
   blue: {
-    wrap: 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1E40AF]',
-    title: 'text-[#1D4ED8]',
-    icon: <ShieldCheck className="w-5 h-5 text-[#1D4ED8] shrink-0 mt-0.5" />,
+    wrap: 'bg-brand-soft border-brand-border text-brand-hover',
+    title: 'text-brand',
+    icon: <ShieldCheck className="w-5 h-5 text-brand shrink-0 mt-0.5" />,
   },
   emerald: {
-    wrap: 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]',
-    title: 'text-[#059669]',
-    icon: <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0 mt-0.5" />,
+    wrap: 'bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D]',
+    title: 'text-[#15803D]',
+    icon: <CheckCircle2 className="w-5 h-5 text-[#15803D] shrink-0 mt-0.5" />,
   },
   amber: {
     wrap: 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]',

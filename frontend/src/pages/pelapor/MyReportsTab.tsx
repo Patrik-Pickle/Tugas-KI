@@ -31,14 +31,14 @@ export function MyReportsTab() {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-14 text-center space-y-3 bg-white">
         <Inbox className="w-9 h-9 text-slate-400" />
-        <div className="text-sm font-bold text-[#0B0F19]">Belum Ada Riwayat Laporan</div>
-        <p className="text-xs text-[#475569] max-w-md">
+        <div className="text-sm font-bold text-ink">Belum Ada Riwayat Laporan</div>
+        <p className="text-xs text-ink-muted max-w-md">
           Laporan yang Anda kirimkan akan tampil di daftar ini lengkap dengan perkembangan
           penanganannya.
         </p>
         <Link
           to="/pelapor/buat-laporan"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#1D4ED8] text-white hover:bg-[#1E40AF]"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-brand text-white hover:bg-brand-hover"
         >
           <FilePlus2 className="w-4 h-4" /> Buat Laporan Pertama
         </Link>
@@ -62,14 +62,14 @@ export function MyReportsTab() {
                 onClick={() => setExpandedId(isOpen ? null : rep.id)}
                 className="flex-1 min-w-0 text-left cursor-pointer"
               >
-                <div className="flex flex-wrap items-center gap-2 font-bold text-sm text-[#0B0F19]">
-                  <FileText className="w-4 h-4 text-[#1D4ED8] shrink-0" />
-                  <span className="font-telemetry text-[#1D4ED8]">{rep.ticket_code}</span>
+                <div className="flex flex-wrap items-center gap-2 font-bold text-sm text-ink">
+                  <FileText className="w-4 h-4 text-brand shrink-0" />
+                  <span className="font-telemetry text-brand">{rep.ticket_code}</span>
                   <span className="text-slate-300">|</span>
                   <span className="truncate">{rep.title}</span>
                 </div>
-                <div className="text-xs text-[#475569] mt-1 ml-6">
-                  Dikirim pada: <span className="font-medium text-[#0B0F19]">{rep.created_at}</span>
+                <div className="text-xs text-ink-muted mt-1 ml-6">
+                  Dikirim pada: <span className="font-medium text-ink">{rep.created_at}</span>
                 </div>
               </button>
 
@@ -82,7 +82,7 @@ export function MyReportsTab() {
                     notify(`Nomor tiket ${rep.ticket_code} disalin.`, 'success');
                   }}
                   title="Salin Nomor Tiket"
-                  className="p-2 rounded-lg border border-slate-200 bg-white text-[#475569] hover:text-[#1D4ED8] hover:border-[#BFDBFE] cursor-pointer"
+                  className="p-2 rounded-lg border border-slate-200 bg-white text-ink-muted hover:text-brand hover:border-brand-border cursor-pointer"
                 >
                   <Copy className="w-3.5 h-3.5" />
                 </motion.button>
@@ -90,7 +90,7 @@ export function MyReportsTab() {
                 <button
                   type="button"
                   onClick={() => setExpandedId(isOpen ? null : rep.id)}
-                  className="p-1.5 rounded-lg text-[#475569] hover:bg-slate-200/60 cursor-pointer"
+                  className="p-1.5 rounded-lg text-ink-muted hover:bg-slate-200/60 cursor-pointer"
                 >
                   <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
                     <ChevronDown className="w-4 h-4" />

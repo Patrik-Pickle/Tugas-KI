@@ -99,14 +99,14 @@ export function IncomingRequestsTab() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={SPRING_SNAPPY}
-            className="border-b-2 border-[#1D4ED8] px-5 sm:px-7 py-5 bg-[#EFF6FF]/70 space-y-3.5 overflow-hidden"
+            className="border-b-2 border-brand px-5 sm:px-7 py-5 bg-brand-soft/70 space-y-3.5 overflow-hidden"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 font-editorial font-bold text-base text-[#0B0F19]">
-                <KeyRound className="w-5 h-5 text-[#1D4ED8]" />
+              <div className="flex items-center gap-2 font-editorial font-bold text-base text-ink">
+                <KeyRound className="w-5 h-5 text-brand" />
                 <span>Kode Akses Sementara ({issuedCode.ticketCode})</span>
               </div>
-              <span className="text-xs font-semibold text-[#1D4ED8]">
+              <span className="text-xs font-semibold text-brand">
                 Penerima: {issuedCode.requesterUsername}
               </span>
             </div>
@@ -129,7 +129,7 @@ export function IncomingRequestsTab() {
                 whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#1D4ED8] text-white hover:bg-[#1E40AF] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-brand text-white hover:bg-brand-hover cursor-pointer"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? 'Kode Tersalin' : 'Salin Kode Akses'}</span>
@@ -138,7 +138,7 @@ export function IncomingRequestsTab() {
                 href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] hover:bg-[#D1FAE5]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#F0FDF4] border border-[#BBF7D0] text-[#15803D] hover:bg-[#DCFCE7]"
               >
                 <ExternalLink className="w-3.5 h-3.5" /> Kirim via WhatsApp
               </a>
@@ -146,9 +146,9 @@ export function IncomingRequestsTab() {
                 href={`mailto:?subject=${encodeURIComponent(
                   `Kode Akses Laporan ${issuedCode.ticketCode}`
                 )}&body=${encodeURIComponent(shareText)}`}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-[#0B0F19] hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-ink hover:bg-slate-50"
               >
-                <Mail className="w-3.5 h-3.5 text-[#1D4ED8]" /> Kirim via Email
+                <Mail className="w-3.5 h-3.5 text-brand" /> Kirim via Email
               </a>
             </div>
           </motion.div>
@@ -162,8 +162,8 @@ export function IncomingRequestsTab() {
         ) : requests.length === 0 ? (
           <div className="p-14 text-center">
             <Inbox className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-            <div className="text-sm font-semibold text-[#0B0F19]">Belum Ada Permintaan Masuk</div>
-            <p className="text-xs text-[#475569] mt-1">
+            <div className="text-sm font-semibold text-ink">Belum Ada Permintaan Masuk</div>
+            <p className="text-xs text-ink-muted mt-1">
               Permintaan akses dari pengguna lain terhadap laporan Anda akan muncul di sini.
             </p>
           </div>
@@ -176,16 +176,16 @@ export function IncomingRequestsTab() {
                 className="px-5 py-4 flex flex-wrap items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors"
               >
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2 font-bold text-sm text-[#0B0F19]">
-                    <FileText className="w-4 h-4 text-[#1D4ED8] shrink-0" />
-                    <span className="font-telemetry text-[#1D4ED8]">{req.ticket_code}</span>
+                  <div className="flex items-center gap-2 font-bold text-sm text-ink">
+                    <FileText className="w-4 h-4 text-brand shrink-0" />
+                    <span className="font-telemetry text-brand">{req.ticket_code}</span>
                     <span className="text-slate-300">|</span>
                     <span className="truncate">{req.report_title}</span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#475569] mt-1 ml-6">
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted mt-1 ml-6">
                     <span className="inline-flex items-center gap-1">
-                      <User className="w-3.5 h-3.5 text-[#1D4ED8]" /> Peminta:{' '}
-                      <strong className="text-[#0B0F19]">{req.requester_username}</strong>
+                      <User className="w-3.5 h-3.5 text-brand" /> Peminta:{' '}
+                      <strong className="text-ink">{req.requester_username}</strong>
                     </span>
                     <span>•</span>
                     <span>Diajukan: {req.created_at}</span>
@@ -202,7 +202,7 @@ export function IncomingRequestsTab() {
                         type="button"
                         onClick={() => handleAction(req, 'approve')}
                         disabled={busyId === req.id}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#1D4ED8] text-white hover:bg-[#1E40AF] disabled:opacity-60 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-brand text-white hover:bg-brand-hover disabled:opacity-60 cursor-pointer"
                       >
                         {busyId === req.id ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -230,7 +230,7 @@ export function IncomingRequestsTab() {
                         type="button"
                         onClick={() => handleAction(req, 'reissue')}
                         disabled={busyId === req.id}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-[#BFDBFE] text-[#1D4ED8] hover:bg-[#EFF6FF] cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-brand-border text-brand hover:bg-brand-soft cursor-pointer"
                       >
                         <RefreshCw className="w-3.5 h-3.5" /> Buat Kode Baru
                       </motion.button>

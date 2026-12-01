@@ -24,9 +24,9 @@ interface CustomSelectProps {
 export function statusDotClass(status: string): string {
   if (status.includes('Investigasi')) return 'bg-[#D97706]';
   if (status.includes('Bukti Tambahan')) return 'bg-[#EA580C]';
-  if (status.includes('Selesai')) return 'bg-[#059669]';
+  if (status.includes('Selesai')) return 'bg-[#15803D]';
   if (status.includes('Ditolak')) return 'bg-[#DC2626]';
-  return 'bg-[#1D4ED8]';
+  return 'bg-brand';
 }
 
 export function CustomSelect({
@@ -164,7 +164,7 @@ export function CustomSelect({
         onClick={() => (open ? setOpen(false) : openMenu())}
         className={`w-full px-3.5 py-2.5 rounded-xl border bg-white text-left text-xs flex items-center justify-between gap-2 transition-all cursor-pointer disabled:opacity-50 ${
           open
-            ? 'border-[#1D4ED8] ring-2 ring-[#DBEAFE]'
+            ? 'border-brand ring-2 ring-brand-ring'
             : 'border-slate-300 hover:border-slate-400'
         }`}
       >
@@ -174,7 +174,7 @@ export function CustomSelect({
           )}
           <span
             className={`truncate ${
-              selected ? 'text-[#0B0F19] font-medium' : 'text-slate-400'
+              selected ? 'text-ink font-medium' : 'text-slate-400'
             }`}
           >
             {selected ? selected.label : placeholder}
@@ -222,7 +222,7 @@ export function CustomSelect({
                         setActiveIndex(0);
                       }}
                       placeholder="Cari pilihan..."
-                      className="w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-[#0B0F19] focus:outline-none focus:border-[#1D4ED8]"
+                      className="w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-ink focus:outline-none focus:border-brand"
                     />
                   </div>
                 </div>
@@ -251,9 +251,9 @@ export function CustomSelect({
                         }}
                         className={`w-full px-3 py-2 rounded-lg text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                           isSelected
-                            ? 'bg-[#EFF6FF] text-[#1D4ED8] font-semibold'
+                            ? 'bg-brand-soft text-brand font-semibold'
                             : isActive
-                              ? 'bg-slate-100 text-[#0B0F19]'
+                              ? 'bg-slate-100 text-ink'
                               : 'text-[#1F2937] hover:bg-slate-50'
                         }`}
                       >
@@ -270,7 +270,7 @@ export function CustomSelect({
                             )}
                           </div>
                         </div>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0" />}
+                        {isSelected && <Check className="w-3.5 h-3.5 text-brand shrink-0" />}
                       </button>
                     );
                   })

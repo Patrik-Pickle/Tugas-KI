@@ -75,9 +75,9 @@ export function RequestAccessTab() {
     <div className="w-full flex-1 flex flex-col bg-white">
       {/* Flush Dismissible Guidance Strip */}
       {showGuide && (
-        <div className="bg-[#EFF6FF]/80 border-b border-[#BFDBFE] px-5 sm:px-7 py-3 flex items-center justify-between gap-3 text-xs text-[#1E40AF]">
+        <div className="bg-brand-soft/80 border-b border-brand-border px-5 sm:px-7 py-3 flex items-center justify-between gap-3 text-xs text-brand-hover">
           <div className="flex items-center gap-2.5">
-            <Info className="w-4 h-4 text-[#1D4ED8] shrink-0" />
+            <Info className="w-4 h-4 text-brand shrink-0" />
             <span>
               <strong>Alur Berbagi:</strong> Ajukan permintaan → Pemilik menyetujui & mengirim{' '}
               <strong>Kode Akses Sementara</strong> lewat WhatsApp/Email → Buka laporan di menu{' '}
@@ -90,7 +90,7 @@ export function RequestAccessTab() {
           <button
             type="button"
             onClick={() => setShowGuide(false)}
-            className="p-1 rounded hover:bg-[#DBEAFE] text-[#1D4ED8] cursor-pointer shrink-0"
+            className="p-1 rounded hover:bg-brand-ring text-brand cursor-pointer shrink-0"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -101,21 +101,21 @@ export function RequestAccessTab() {
       <div className="w-full flex-1 flex flex-col">
         <div className="px-5 sm:px-7 py-3.5 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
           <div className="relative flex-1 min-w-[240px] max-w-xl">
-            <Search className="w-4 h-4 text-[#475569] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               ref={searchRef}
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari laporan berdasarkan judul, nomor tiket, atau nama pemilik..."
-              className="w-full pl-10 pr-10 py-2 rounded-lg border border-slate-300 bg-white text-xs text-[#0B0F19] focus:outline-none focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#DBEAFE]"
+              className="w-full pl-10 pr-10 py-2 rounded-lg border border-slate-300 bg-white text-xs text-ink focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand-ring"
             />
             {query ? (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Hapus pencarian"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-slate-400 hover:text-[#0B0F19] cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-slate-400 hover:text-ink cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -125,8 +125,8 @@ export function RequestAccessTab() {
               </kbd>
             )}
           </div>
-          <span className="text-xs text-[#475569]">
-            Menampilkan <strong className="text-[#0B0F19]">{filtered.length}</strong> laporan
+          <span className="text-xs text-ink-muted">
+            Menampilkan <strong className="text-ink">{filtered.length}</strong> laporan
           </span>
         </div>
 
@@ -135,8 +135,8 @@ export function RequestAccessTab() {
         ) : filtered.length === 0 ? (
           <div className="p-14 text-center">
             <Inbox className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-            <div className="text-sm font-semibold text-[#0B0F19]">Belum Ada Laporan Lain</div>
-            <p className="text-xs text-[#475569] mt-1">
+            <div className="text-sm font-semibold text-ink">Belum Ada Laporan Lain</div>
+            <p className="text-xs text-ink-muted mt-1">
               Laporan yang dibuat oleh pelapor lain akan muncul di daftar ini.
             </p>
           </div>
@@ -149,16 +149,16 @@ export function RequestAccessTab() {
                 className="px-5 py-4 flex flex-wrap items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2 font-bold text-sm text-[#0B0F19]">
-                    <FileText className="w-4 h-4 text-[#1D4ED8] shrink-0" />
-                    <span className="font-telemetry text-[#1D4ED8]">{rep.ticket_code}</span>
+                  <div className="flex flex-wrap items-center gap-2 font-bold text-sm text-ink">
+                    <FileText className="w-4 h-4 text-brand shrink-0" />
+                    <span className="font-telemetry text-brand">{rep.ticket_code}</span>
                     <span className="text-slate-300">|</span>
                     <span className="truncate">{rep.title}</span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#475569] mt-1 ml-6">
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted mt-1 ml-6">
                     <span className="inline-flex items-center gap-1">
-                      <User className="w-3.5 h-3.5 text-[#1D4ED8]" /> Pemilik:{' '}
-                      <strong className="text-[#0B0F19]">{rep.owner_username}</strong>
+                      <User className="w-3.5 h-3.5 text-brand" /> Pemilik:{' '}
+                      <strong className="text-ink">{rep.owner_username}</strong>
                     </span>
                     <span>•</span>
                     <span>{rep.created_at}</span>
@@ -172,7 +172,7 @@ export function RequestAccessTab() {
                       {rep.request_status === 'approved' && (
                         <Link
                           to="/pelapor/berbagi/klaim-akses"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] hover:bg-[#D1FAE5]"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F0FDF4] border border-[#BBF7D0] text-[#15803D] hover:bg-[#DCFCE7]"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" /> Buka Laporan
                         </Link>
@@ -183,7 +183,7 @@ export function RequestAccessTab() {
                           type="button"
                           onClick={() => handleRequest(rep.id)}
                           disabled={busyId === rep.id}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1D4ED8] text-white hover:bg-[#1E40AF] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand text-white hover:bg-brand-hover cursor-pointer"
                         >
                           <Send className="w-3.5 h-3.5" /> Ajukan Lagi
                         </motion.button>
@@ -195,7 +195,7 @@ export function RequestAccessTab() {
                       type="button"
                       onClick={() => handleRequest(rep.id)}
                       disabled={busyId === rep.id}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#1D4ED8] text-white hover:bg-[#1E40AF] disabled:opacity-60 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-brand text-white hover:bg-brand-hover disabled:opacity-60 cursor-pointer"
                     >
                       {busyId === rep.id ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />

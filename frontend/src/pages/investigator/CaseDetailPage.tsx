@@ -171,7 +171,7 @@ export function CaseDetailPage() {
         </div>
         <Link
           to="/investigator"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand"
         >
           <ArrowLeft className="w-4 h-4" /> Kembali ke Daftar Laporan
         </Link>
@@ -186,26 +186,26 @@ export function CaseDetailPage() {
       <div className="px-5 sm:px-7 py-4 border-b border-slate-200 bg-slate-50/70 space-y-2">
         <Link
           to="/investigator"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Daftar Laporan
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <span className="font-telemetry text-xs font-bold text-[#1D4ED8]">
+            <span className="font-telemetry text-xs font-bold text-brand">
               {detail.ticket_code}
             </span>
-            <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0B0F19] mt-0.5">
+            <h2 className="font-editorial text-xl sm:text-2xl font-bold text-ink mt-0.5">
               {detail.title}
             </h2>
-            <div className="flex flex-wrap items-center gap-4 text-xs text-[#475569] mt-1.5">
+            <div className="flex flex-wrap items-center gap-4 text-xs text-ink-muted mt-1.5">
               <span className="inline-flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-[#1D4ED8]" /> Pelapor:{' '}
-                <strong className="text-[#0B0F19]">{detail.reporter}</strong>
+                <User className="w-3.5 h-3.5 text-brand" /> Pelapor:{' '}
+                <strong className="text-ink">{detail.reporter}</strong>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-[#1D4ED8]" /> Masuk pada:{' '}
-                <span className="font-medium text-[#0B0F19]">{detail.created_at}</span>
+                <Clock className="w-3.5 h-3.5 text-brand" /> Masuk pada:{' '}
+                <span className="font-medium text-ink">{detail.created_at}</span>
               </span>
             </div>
           </div>
@@ -220,12 +220,12 @@ export function CaseDetailPage() {
             {/* Chronology Section */}
             <section className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-editorial text-base font-bold text-[#0B0F19] flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-[#1D4ED8]" />
+                <h3 className="font-editorial text-base font-bold text-ink flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-brand" />
                   <span>Kronologi Kejadian</span>
                 </h3>
                 {chronology && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#059669]">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#15803D]">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Terverifikasi Utuh
                   </span>
                 )}
@@ -255,8 +255,8 @@ export function CaseDetailPage() {
             {/* Evidence Section */}
             <section className="pt-6 border-t border-slate-200/80 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="font-editorial text-base font-bold text-[#0B0F19] flex items-center gap-2">
-                  <Paperclip className="w-4 h-4 text-[#1D4ED8]" />
+                <h3 className="font-editorial text-base font-bold text-ink flex items-center gap-2">
+                  <Paperclip className="w-4 h-4 text-brand" />
                   <span>Berkas Bukti Lampiran</span>
                 </h3>
                 <div className="flex flex-wrap items-center gap-2">
@@ -265,7 +265,7 @@ export function CaseDetailPage() {
                     type="button"
                     onClick={handleCheckPdfAuthenticity}
                     disabled={sigLoading}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] hover:bg-[#DBEAFE] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-soft border border-brand-border text-brand hover:bg-brand-ring cursor-pointer"
                   >
                     {sigLoading ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -277,7 +277,7 @@ export function CaseDetailPage() {
                   <button
                     type="button"
                     onClick={() => setShowFiles((s) => !s)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#475569] hover:bg-slate-100 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold text-ink-muted hover:bg-slate-100 cursor-pointer"
                   >
                     {showFiles ? 'Sembunyikan' : 'Tampilkan'}
                   </button>
@@ -290,12 +290,12 @@ export function CaseDetailPage() {
                   animate={{ opacity: 1, y: 0 }}
                   className={`border-l-4 pl-4 pr-4 py-3 rounded-r-xl text-xs flex items-start gap-3 ${
                     sigCheck.is_valid
-                      ? 'border-[#059669] bg-[#ECFDF5]/80 text-[#065F46]'
+                      ? 'border-[#15803D] bg-[#F0FDF4]/80 text-[#14532D]'
                       : 'border-[#D97706] bg-[#FFFBEB]/80 text-[#92400E]'
                   }`}
                 >
                   {sigCheck.is_valid ? (
-                    <BadgeCheck className="w-5 h-5 text-[#059669] shrink-0" />
+                    <BadgeCheck className="w-5 h-5 text-[#15803D] shrink-0" />
                   ) : (
                     <ShieldX className="w-5 h-5 text-[#D97706] shrink-0" />
                   )}
@@ -330,18 +330,18 @@ export function CaseDetailPage() {
           <aside className="xl:col-span-4 bg-slate-50/70 p-6 sm:p-7 space-y-7">
             <section className="space-y-4">
               <div>
-                <h3 className="font-editorial text-base font-bold text-[#0B0F19] flex items-center gap-2">
-                  <Scale className="w-4 h-4 text-[#1D4ED8]" />
+                <h3 className="font-editorial text-base font-bold text-ink flex items-center gap-2">
+                  <Scale className="w-4 h-4 text-brand" />
                   <span>Keputusan & Tindak Lanjut</span>
                 </h3>
-                <p className="text-xs text-[#475569] mt-1">
+                <p className="text-xs text-ink-muted mt-1">
                   Pembaruan status dan catatan akan langsung tampil pada pelacakan pelapor.
                 </p>
               </div>
 
               <form onSubmit={handleSaveDisposition} className="space-y-3.5">
                 <div>
-                  <label className="block text-xs font-semibold text-[#0B0F19] mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Status Penanganan
                   </label>
                   <CustomSelect
@@ -357,7 +357,7 @@ export function CaseDetailPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#0B0F19] mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Klasifikasi Putusan
                   </label>
                   <CustomSelect
@@ -372,7 +372,7 @@ export function CaseDetailPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#0B0F19] mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Nomor Surat Keputusan (Opsional)
                   </label>
                   <input
@@ -380,12 +380,12 @@ export function CaseDetailPage() {
                     value={dispNumber}
                     onChange={(e) => setDispNumber(e.target.value)}
                     placeholder="Contoh: SK-INV/2026/0014"
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs text-[#0B0F19] focus:outline-none focus:border-[#1D4ED8]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs text-ink focus:outline-none focus:border-brand"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#0B0F19] mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Catatan & Pertimbangan untuk Pelapor
                   </label>
                   <textarea
@@ -393,7 +393,7 @@ export function CaseDetailPage() {
                     value={dispNotes}
                     onChange={(e) => setDispNotes(e.target.value)}
                     placeholder="Tuliskan temuan pemeriksaan atau tindak lanjut resmi..."
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs text-[#0B0F19] focus:outline-none focus:border-[#1D4ED8]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs text-ink focus:outline-none focus:border-brand"
                   />
                 </div>
 
@@ -401,7 +401,7 @@ export function CaseDetailPage() {
                   whileTap={{ scale: 0.98 }}
                   type="submit"
                   disabled={savingDisp}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#1D4ED8] text-white hover:bg-[#1E40AF] disabled:opacity-60 cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-brand text-white hover:bg-brand-hover disabled:opacity-60 cursor-pointer"
                 >
                   {savingDisp ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -416,17 +416,17 @@ export function CaseDetailPage() {
             {/* Official Verdict PDF Signing Section */}
             <section className="pt-6 border-t border-slate-200 space-y-3.5">
               <div>
-                <h3 className="font-editorial text-sm font-bold text-[#0B0F19] flex items-center gap-2">
-                  <FileCheck2 className="w-4 h-4 text-[#059669]" />
+                <h3 className="font-editorial text-sm font-bold text-ink flex items-center gap-2">
+                  <FileCheck2 className="w-4 h-4 text-[#15803D]" />
                   <span>Terbitkan Surat Putusan PDF Resmi</span>
                 </h3>
-                <p className="text-xs text-[#475569] mt-1 leading-relaxed">
+                <p className="text-xs text-ink-muted mt-1 leading-relaxed">
                   Unggah berkas PDF Surat Putusan untuk diberi pengesahan digital resmi petugas.
                 </p>
               </div>
 
-              <label className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-dashed border-slate-300 bg-white hover:border-[#1D4ED8] text-xs font-semibold text-[#0B0F19] cursor-pointer transition-colors">
-                <UploadCloud className="w-4 h-4 text-[#1D4ED8] shrink-0" />
+              <label className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-dashed border-slate-300 bg-white hover:border-brand text-xs font-semibold text-ink cursor-pointer transition-colors">
+                <UploadCloud className="w-4 h-4 text-brand shrink-0" />
                 <span className="truncate">
                   {verdictPdf ? verdictPdf.name : 'Pilih berkas PDF Surat Putusan...'}
                 </span>
@@ -443,7 +443,7 @@ export function CaseDetailPage() {
                 type="button"
                 onClick={handleSignVerdictPdf}
                 disabled={!verdictPdf || signingVerdict}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#059669] text-white hover:bg-[#047857] disabled:opacity-50 cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#15803D] text-white hover:bg-[#166534] disabled:opacity-50 cursor-pointer"
               >
                 {signingVerdict ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -457,16 +457,16 @@ export function CaseDetailPage() {
                 <motion.div
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] p-3.5 space-y-2.5 text-xs"
+                  className="rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] p-3.5 space-y-2.5 text-xs"
                 >
-                  <div className="font-bold text-[#059669] flex items-center gap-1.5">
+                  <div className="font-bold text-[#15803D] flex items-center gap-1.5">
                     <BadgeCheck className="w-4 h-4" />
                     <span>Disahkan oleh {signedVerdictInfo.signerName}</span>
                   </div>
                   <a
                     href={signedVerdictInfo.url}
                     download={signedVerdictInfo.filename}
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#A7F3D0] text-[#059669] font-semibold hover:bg-[#F0FDF4]"
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#BBF7D0] text-[#15803D] font-semibold hover:bg-[#F0FDF4]"
                   >
                     <Download className="w-3.5 h-3.5" /> Unduh Surat Putusan Resmi
                   </a>

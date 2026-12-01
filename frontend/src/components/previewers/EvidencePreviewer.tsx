@@ -141,7 +141,7 @@ export function EvidencePreviewer({ ktpUrl, docUrl, videoUrl }: EvidencePreviewe
               type="button"
               onClick={() => setActiveTab(t.id)}
               className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                activeTab === t.id ? 'text-[#0B0F19]' : 'text-[#475569] hover:text-[#0B0F19]'
+                activeTab === t.id ? 'text-ink' : 'text-ink-muted hover:text-ink'
               }`}
             >
               {activeTab === t.id && (
@@ -151,7 +151,7 @@ export function EvidencePreviewer({ ktpUrl, docUrl, videoUrl }: EvidencePreviewe
                   className="absolute inset-0 rounded-md bg-white shadow-xs"
                 />
               )}
-              <t.icon className="w-3.5 h-3.5 relative z-10 text-[#1D4ED8]" />
+              <t.icon className="w-3.5 h-3.5 relative z-10 text-brand" />
               <span className="relative z-10">{t.label}</span>
             </button>
           ))}
@@ -162,9 +162,9 @@ export function EvidencePreviewer({ ktpUrl, docUrl, videoUrl }: EvidencePreviewe
             whileTap={{ scale: 0.97 }}
             href={currentFile.url}
             download={currentFile.filename}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-[#0B0F19] hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-ink hover:bg-slate-50"
           >
-            <Download className="w-3.5 h-3.5 text-[#1D4ED8]" /> Unduh {currentTabMeta.label}
+            <Download className="w-3.5 h-3.5 text-brand" /> Unduh {currentTabMeta.label}
           </motion.a>
         )}
       </div>
@@ -172,7 +172,7 @@ export function EvidencePreviewer({ ktpUrl, docUrl, videoUrl }: EvidencePreviewe
       {/* Animated Preview Surface */}
       <div className="p-4 bg-slate-50/40">
         {isCurrentLoading ? (
-          <div className="h-80 rounded-xl bg-slate-100 animate-pulse flex items-center justify-center text-xs text-[#475569]">
+          <div className="h-80 rounded-xl bg-slate-100 animate-pulse flex items-center justify-center text-xs text-ink-muted">
             Memuat {currentTabMeta.label.toLowerCase()}...
           </div>
         ) : currentError ? (
@@ -215,7 +215,7 @@ export function EvidencePreviewer({ ktpUrl, docUrl, videoUrl }: EvidencePreviewe
                       alt="Scan KTP Pelapor"
                       className="max-h-[430px] object-contain transition-transform duration-200 group-hover:scale-[1.01]"
                     />
-                    <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0B0F19]/80 text-white text-[11px] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-ink/80 text-white text-[11px] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
                       <ZoomIn className="w-3.5 h-3.5" /> Perbesar Gambar
                     </span>
                   </button>

@@ -112,10 +112,10 @@ export function FileDropzone({
       onDrop={handleDrop}
       className={`relative rounded-xl border-2 border-dashed p-4 transition-colors flex flex-col items-center justify-center text-center min-h-[154px] ${
         dragging
-          ? 'border-[#1D4ED8] bg-[#EFF6FF]'
+          ? 'border-brand bg-brand-soft'
           : file
-            ? 'border-[#059669]/60 bg-[#ECFDF5]/40'
-            : 'border-slate-300 bg-slate-50/70 hover:border-[#1D4ED8] hover:bg-[#EFF6FF]/40'
+            ? 'border-[#15803D]/60 bg-[#F0FDF4]/40'
+            : 'border-slate-300 bg-slate-50/70 hover:border-brand hover:bg-brand-soft/40'
       }`}
     >
       {file && (
@@ -146,7 +146,7 @@ export function FileDropzone({
             animate={{ opacity: 1, scale: 1 }}
             src={thumbUrl}
             alt="Pratinjau"
-            className="h-16 w-24 object-cover rounded-lg border border-[#A7F3D0] shadow-xs mb-2 bg-white"
+            className="h-16 w-24 object-cover rounded-lg border border-[#BBF7D0] shadow-xs mb-2 bg-white"
           />
         ) : (
           <motion.div
@@ -155,22 +155,22 @@ export function FileDropzone({
             animate={{ scale: 1, opacity: 1 }}
             transition={SPRING_SNAPPY}
             className={`w-10 h-10 rounded-xl flex items-center justify-center mb-2.5 ${
-              file ? 'bg-[#D1FAE5] text-[#059669]' : 'bg-[#EFF6FF] text-[#1D4ED8]'
+              file ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-brand-soft text-brand'
             }`}
           >
             {file ? <CheckCircle2 className="w-5 h-5" /> : <Icon className="w-5 h-5" />}
           </motion.div>
         )}
 
-        <div className="text-xs font-bold text-[#0B0F19]">{label}</div>
-        <div className="text-[11px] text-[#475569] mt-0.5">{hint}</div>
+        <div className="text-xs font-bold text-ink">{label}</div>
+        <div className="text-[11px] text-ink-muted mt-0.5">{hint}</div>
 
         {file ? (
-          <div className="mt-2.5 px-2.5 py-1 rounded-md bg-white border border-[#A7F3D0] text-[11px] text-[#059669] font-semibold max-w-full truncate">
+          <div className="mt-2.5 px-2.5 py-1 rounded-md bg-white border border-[#BBF7D0] text-[11px] text-[#15803D] font-semibold max-w-full truncate">
             {file.name} ({formatSize(file.size)})
           </div>
         ) : (
-          <div className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] text-[#1D4ED8] font-semibold">
+          <div className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] text-brand font-semibold">
             <UploadCloud className="w-3.5 h-3.5" />
             <span>Seret berkas atau klik</span>
           </div>

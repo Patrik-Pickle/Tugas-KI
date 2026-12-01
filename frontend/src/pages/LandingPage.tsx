@@ -120,7 +120,7 @@ export function LandingPage() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
-              className="font-editorial text-4xl sm:text-5xl xl:text-[54px] font-bold text-[#0B0F19] leading-[1.14] tracking-tight"
+              className="font-editorial text-4xl sm:text-5xl xl:text-[54px] font-bold text-ink leading-[1.14] tracking-tight"
             >
               Suarakan Kebenaran Tanpa Rasa Takut.
             </motion.h1>
@@ -129,7 +129,7 @@ export function LandingPage() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.1 }}
-              className="mt-5 text-sm sm:text-base text-[#475569] leading-relaxed max-w-xl"
+              className="mt-5 text-sm sm:text-base text-ink-muted leading-relaxed max-w-xl"
             >
               SecureReport menjaga kerahasiaan identitas pelapor dan keutuhan setiap berkas bukti
               secara otomatis, dari saat laporan dikirim hingga keputusan akhir disahkan.
@@ -144,7 +144,7 @@ export function LandingPage() {
               <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.98 }}>
                 <Link
                   to="/auth?portal=pelapor"
-                  className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl text-sm font-semibold bg-[#1D4ED8] text-white hover:bg-[#1E40AF] shadow-sm transition-colors"
+                  className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl text-sm font-semibold bg-brand text-white hover:bg-brand-hover shadow-sm transition-colors"
                 >
                   <Lock className="w-4 h-4" />
                   <span>Buat Laporan Sekarang</span>
@@ -154,9 +154,9 @@ export function LandingPage() {
               <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.98 }}>
                 <Link
                   to="/auth?portal=investigator"
-                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold bg-white border border-slate-300 text-[#0B0F19] hover:bg-slate-50 transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold bg-white border border-slate-300 text-ink hover:bg-slate-50 transition-colors"
                 >
-                  <Scale className="w-4 h-4 text-[#1D4ED8]" />
+                  <Scale className="w-4 h-4 text-brand" />
                   <span>Portal Petugas</span>
                 </Link>
               </motion.div>
@@ -166,16 +166,16 @@ export function LandingPage() {
           {/* Bottom Architectural Metrics Bar */}
           <div className="relative z-10 mt-14 pt-6 border-t border-slate-200/90 grid grid-cols-3 gap-6 max-w-xl">
             <div>
-              <div className="font-editorial text-2xl sm:text-3xl font-bold text-[#0B0F19]">100%</div>
-              <div className="text-[11px] text-[#475569] mt-0.5">Identitas Dirahasiakan</div>
+              <div className="font-editorial text-2xl sm:text-3xl font-bold text-ink">100%</div>
+              <div className="text-[11px] text-ink-muted mt-0.5">Identitas Dirahasiakan</div>
             </div>
             <div>
-              <div className="font-editorial text-2xl sm:text-3xl font-bold text-[#0B0F19]">3 Jenis</div>
-              <div className="text-[11px] text-[#475569] mt-0.5">Bukti KTP, PDF & Video</div>
+              <div className="font-editorial text-2xl sm:text-3xl font-bold text-ink">3 Jenis</div>
+              <div className="text-[11px] text-ink-muted mt-0.5">Bukti KTP, PDF & Video</div>
             </div>
             <div>
-              <div className="font-editorial text-2xl sm:text-3xl font-bold text-[#0B0F19]">24/7</div>
-              <div className="text-[11px] text-[#475569] mt-0.5">Pelacakan Status Tiket</div>
+              <div className="font-editorial text-2xl sm:text-3xl font-bold text-ink">24/7</div>
+              <div className="text-[11px] text-ink-muted mt-0.5">Pelacakan Status Tiket</div>
             </div>
           </div>
         </div>
@@ -184,7 +184,7 @@ export function LandingPage() {
         <div className="lg:col-span-5 bg-[#F1F5F9] border-t lg:border-t-0 lg:border-l border-slate-200 px-6 sm:px-10 lg:px-12 py-12 lg:py-16 flex flex-col justify-center">
           <div className="w-full max-w-md mx-auto lg:mx-0 lg:max-w-none space-y-6">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-widest text-[#1D4ED8]">
+              <div className="text-[11px] font-bold uppercase tracking-widest text-brand">
                 Layanan Publik Instan
               </div>
               <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0F172A] mt-1">
@@ -203,7 +203,7 @@ export function LandingPage() {
                   type="button"
                   onClick={() => setHeroTool(tab.id)}
                   className={`relative py-2.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                    heroTool === tab.id ? 'text-[#1D4ED8]' : 'text-[#475569] hover:text-[#0F172A]'
+                    heroTool === tab.id ? 'text-brand' : 'text-ink-muted hover:text-[#0F172A]'
                   }`}
                 >
                   {heroTool === tab.id && (
@@ -229,7 +229,7 @@ export function LandingPage() {
                   transition={{ duration: 0.18 }}
                   className="space-y-4"
                 >
-                  <p className="text-xs text-[#475569] leading-relaxed">
+                  <p className="text-xs text-ink-muted leading-relaxed">
                     Masukkan nomor tiket yang Anda terima saat melapor untuk melihat status
                     penanganan terbaru secara langsung.
                   </p>
@@ -239,13 +239,13 @@ export function LandingPage() {
                       value={ticketInput}
                       onChange={(e) => setTicketInput(e.target.value)}
                       placeholder="WBS-A1B2-C3D4-E5F6"
-                      className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 font-telemetry text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#DBEAFE]"
+                      className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 font-telemetry text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand-ring"
                     />
                     <motion.button
                       whileTap={{ scale: 0.98 }}
                       type="submit"
                       disabled={tracking}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-[#1D4ED8] text-white hover:bg-[#1E40AF] disabled:opacity-60 transition-colors cursor-pointer shadow-xs"
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-brand text-white hover:bg-brand-hover disabled:opacity-60 transition-colors cursor-pointer shadow-xs"
                     >
                       {tracking ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -270,18 +270,18 @@ export function LandingPage() {
                       className="rounded-xl bg-white border border-slate-200 p-4 space-y-2.5 shadow-xs"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-telemetry text-sm font-bold text-[#1D4ED8]">
+                        <span className="font-telemetry text-sm font-bold text-brand">
                           {trackResult.ticket_code}
                         </span>
                         <StatusBadge status={trackResult.status} />
                       </div>
-                      <div className="text-xs text-[#475569]">
+                      <div className="text-xs text-ink-muted">
                         Dikirim pada:{' '}
                         <strong className="text-[#0F172A]">{trackResult.created_at}</strong>
                       </div>
                       <a
                         href="#hasil-pelacakan"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
                       >
                         Lihat rincian tahapan di bawah <ArrowRight className="w-3.5 h-3.5" />
                       </a>
@@ -297,17 +297,17 @@ export function LandingPage() {
                   transition={{ duration: 0.18 }}
                   className="space-y-4"
                 >
-                  <p className="text-xs text-[#475569] leading-relaxed">
+                  <p className="text-xs text-ink-muted leading-relaxed">
                     Unggah berkas dokumen bukti atau Surat Putusan PDF untuk memastikan dokumen
                     masih asli dan belum pernah diubah.
                   </p>
                   <form onSubmit={handleVerifyPdf} className="space-y-3">
-                    <label className="flex flex-col items-center justify-center p-6 rounded-xl border-2 border-dashed border-slate-300 bg-white/90 hover:bg-white hover:border-[#1D4ED8] transition-colors cursor-pointer text-center">
-                      <UploadCloud className="w-6 h-6 text-[#1D4ED8] mb-2" />
+                    <label className="flex flex-col items-center justify-center p-6 rounded-xl border-2 border-dashed border-slate-300 bg-white/90 hover:bg-white hover:border-brand transition-colors cursor-pointer text-center">
+                      <UploadCloud className="w-6 h-6 text-brand mb-2" />
                       <span className="text-xs font-semibold text-[#0F172A]">
                         {pdfFile ? pdfFile.name : 'Pilih atau seret berkas PDF (.pdf)'}
                       </span>
-                      <span className="text-[11px] text-[#475569] mt-0.5">
+                      <span className="text-[11px] text-ink-muted mt-0.5">
                         {pdfFile
                           ? `${(pdfFile.size / 1024).toFixed(1)} KB siap diperiksa`
                           : 'Surat Putusan atau Dokumen Bukti Resmi'}
@@ -324,7 +324,7 @@ export function LandingPage() {
                       whileTap={{ scale: 0.98 }}
                       type="submit"
                       disabled={!pdfFile || verifying}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-[#1D4ED8] text-white hover:bg-[#1E40AF] disabled:opacity-60 transition-colors cursor-pointer shadow-xs"
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-brand text-white hover:bg-brand-hover disabled:opacity-60 transition-colors cursor-pointer shadow-xs"
                     >
                       {verifying ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -347,12 +347,12 @@ export function LandingPage() {
                       animate={{ opacity: 1, scale: 1 }}
                       className={`rounded-xl border p-4 flex items-start gap-2.5 text-xs ${
                         verifyResult.is_valid
-                          ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]'
+                          ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D]'
                           : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
                       }`}
                     >
                       {verifyResult.is_valid ? (
-                        <BadgeCheck className="w-5 h-5 text-[#059669] shrink-0" />
+                        <BadgeCheck className="w-5 h-5 text-[#15803D] shrink-0" />
                       ) : (
                         <ShieldX className="w-5 h-5 text-[#DC2626] shrink-0" />
                       )}
@@ -389,7 +389,7 @@ export function LandingPage() {
           >
             <div className="w-full px-6 sm:px-10 lg:px-14 xl:px-20 py-8">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-                <h3 className="font-editorial text-lg font-bold text-[#0B0F19]">
+                <h3 className="font-editorial text-lg font-bold text-ink">
                   Tahapan Penanganan Laporan ({trackResult.ticket_code})
                 </h3>
                 <StatusBadge status={trackResult.status} />
@@ -412,10 +412,10 @@ export function LandingPage() {
       <section id="alur-pelaporan" className="w-full bg-white border-b border-slate-200">
         <div className="w-full px-6 sm:px-10 lg:px-14 xl:px-20 py-16 lg:py-24">
           <ScrollReveal className="max-w-2xl mb-12">
-            <div className="text-xs font-bold uppercase tracking-widest text-[#1D4ED8] mb-2">
+            <div className="text-xs font-bold uppercase tracking-widest text-brand mb-2">
               Alur Penanganan Terpadu
             </div>
-            <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-[#0B0F19] leading-tight">
+            <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-ink leading-tight">
               Dari Pengaduan hingga Putusan Resmi, Sepenuhnya Terjaga.
             </h2>
           </ScrollReveal>
@@ -432,7 +432,7 @@ export function LandingPage() {
                     onClick={() => setActiveStep(step.id)}
                     onMouseEnter={() => setActiveStep(step.id)}
                     className={`relative w-full text-left pl-5 pr-4 py-4 rounded-r-xl transition-colors cursor-pointer ${
-                      isActive ? 'bg-[#EFF6FF]/60' : 'hover:bg-slate-50'
+                      isActive ? 'bg-brand-soft/60' : 'hover:bg-slate-50'
                     }`}
                   >
                     <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-slate-200" />
@@ -440,26 +440,26 @@ export function LandingPage() {
                       <motion.div
                         layoutId="process-step-bar"
                         transition={SPRING_SNAPPY}
-                        className="absolute left-0 top-0 bottom-0 w-1 bg-[#1D4ED8] rounded-full"
+                        className="absolute left-0 top-0 bottom-0 w-1 bg-brand rounded-full"
                       />
                     )}
                     <div className="flex items-center gap-2.5">
                       <span
                         className={`font-telemetry text-xs font-bold ${
-                          isActive ? 'text-[#1D4ED8]' : 'text-slate-400'
+                          isActive ? 'text-brand' : 'text-slate-400'
                         }`}
                       >
                         {step.num}
                       </span>
                       <span
                         className={`font-editorial text-base font-bold ${
-                          isActive ? 'text-[#0B0F19]' : 'text-[#475569]'
+                          isActive ? 'text-ink' : 'text-ink-muted'
                         }`}
                       >
                         {step.title}
                       </span>
                     </div>
-                    <p className="text-xs text-[#475569] leading-relaxed mt-1.5 pl-6">
+                    <p className="text-xs text-ink-muted leading-relaxed mt-1.5 pl-6">
                       {step.subtitle}
                     </p>
                   </button>
@@ -480,17 +480,17 @@ export function LandingPage() {
                     className="space-y-5"
                   >
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-[#1D4ED8] uppercase tracking-wider">
+                      <span className="font-bold text-brand uppercase tracking-wider">
                         Pratinjau Formulir Pelapor
                       </span>
-                      <span className="font-semibold text-[#059669]">Siap Dikirim • 100%</span>
+                      <span className="font-semibold text-[#15803D]">Siap Dikirim • 100%</span>
                     </div>
                     <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
                       <motion.div
                         initial={{ width: '25%' }}
                         animate={{ width: '100%' }}
                         transition={{ duration: 0.7 }}
-                        className="h-full bg-[#059669]"
+                        className="h-full bg-[#15803D]"
                       />
                     </div>
                     <div className="grid grid-cols-3 gap-3 pt-2">
@@ -503,9 +503,9 @@ export function LandingPage() {
                           key={f.label}
                           className="rounded-xl bg-white border border-slate-200 p-4 text-center"
                         >
-                          <f.icon className="w-5 h-5 text-[#1D4ED8] mx-auto mb-2" />
-                          <div className="text-xs font-bold text-[#0B0F19]">{f.label}</div>
-                          <div className="text-[11px] text-[#059669] font-semibold mt-0.5">
+                          <f.icon className="w-5 h-5 text-brand mx-auto mb-2" />
+                          <div className="text-xs font-bold text-ink">{f.label}</div>
+                          <div className="text-[11px] text-[#15803D] font-semibold mt-0.5">
                             {f.status}
                           </div>
                         </div>
@@ -523,20 +523,20 @@ export function LandingPage() {
                     transition={{ duration: 0.22 }}
                     className="space-y-4"
                   >
-                    <div className="flex items-center gap-2 text-xs font-bold text-[#059669]">
+                    <div className="flex items-center gap-2 text-xs font-bold text-[#15803D]">
                       <CheckCircle2 className="w-4 h-4" />
                       <span>Laporan Diterima & Diamankan Otomatis</span>
                     </div>
                     <div className="rounded-xl bg-white border border-slate-200 p-5 flex items-center justify-between gap-4">
                       <div>
-                        <div className="text-[11px] text-[#475569]">Nomor Tiket Pengaduan Anda</div>
-                        <div className="font-telemetry text-2xl font-bold text-[#0B0F19] mt-0.5">
+                        <div className="text-[11px] text-ink-muted">Nomor Tiket Pengaduan Anda</div>
+                        <div className="font-telemetry text-2xl font-bold text-ink mt-0.5">
                           WBS-8F2A-4C91-D30E
                         </div>
                       </div>
-                      <Lock className="w-8 h-8 text-[#1D4ED8]" />
+                      <Lock className="w-8 h-8 text-brand" />
                     </div>
-                    <p className="text-xs text-[#475569] leading-relaxed">
+                    <p className="text-xs text-ink-muted leading-relaxed">
                       Identitas Anda tidak ditampilkan ke publik. Cukup gunakan nomor tiket untuk
                       memantau perkembangan laporan dari mana saja.
                     </p>
@@ -553,23 +553,23 @@ export function LandingPage() {
                     className="space-y-4"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
+                      <span className="text-xs font-bold uppercase tracking-wider text-brand">
                         Kendali Akses Penuh
                       </span>
                       <StatusBadge status="Dalam Proses Investigasi" />
                     </div>
                     <div className="rounded-xl bg-white border border-slate-200 divide-y divide-slate-100">
                       <div className="p-4 flex items-center justify-between text-xs">
-                        <span className="flex items-center gap-2 font-semibold text-[#0B0F19]">
-                          <Scale className="w-4 h-4 text-[#1D4ED8]" /> Petugas Pemeriksa Resmi
+                        <span className="flex items-center gap-2 font-semibold text-ink">
+                          <Scale className="w-4 h-4 text-brand" /> Petugas Pemeriksa Resmi
                         </span>
-                        <span className="text-[#059669] font-semibold">Berwenang Menelaah</span>
+                        <span className="text-[#15803D] font-semibold">Berwenang Menelaah</span>
                       </div>
                       <div className="p-4 flex items-center justify-between text-xs">
-                        <span className="flex items-center gap-2 font-semibold text-[#0B0F19]">
-                          <UserCheck className="w-4 h-4 text-[#1D4ED8]" /> Pendamping Pilihan Pelapor
+                        <span className="flex items-center gap-2 font-semibold text-ink">
+                          <UserCheck className="w-4 h-4 text-brand" /> Pendamping Pilihan Pelapor
                         </span>
-                        <span className="text-[#1D4ED8] font-semibold">Izin via Kode Sementara</span>
+                        <span className="text-brand font-semibold">Izin via Kode Sementara</span>
                       </div>
                     </div>
                   </motion.div>
@@ -584,19 +584,19 @@ export function LandingPage() {
                     transition={{ duration: 0.22 }}
                     className="space-y-4"
                   >
-                    <div className="rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] p-5 flex items-start gap-3">
-                      <BadgeCheck className="w-6 h-6 text-[#059669] shrink-0 mt-0.5" />
+                    <div className="rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] p-5 flex items-start gap-3">
+                      <BadgeCheck className="w-6 h-6 text-[#15803D] shrink-0 mt-0.5" />
                       <div>
-                        <div className="font-bold text-sm text-[#065F46]">
+                        <div className="font-bold text-sm text-[#14532D]">
                           Surat Putusan Resmi Diterbitkan & Terbukti Asli
                         </div>
-                        <p className="text-xs text-[#047857] mt-1 leading-relaxed">
+                        <p className="text-xs text-[#166534] mt-1 leading-relaxed">
                           Pelapor maupun auditor dapat mengunggah ulang Surat Putusan PDF kapan saja
                           di halaman depan untuk memastikan dokumen utuh dan belum pernah diubah.
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between text-xs text-[#475569] px-1">
+                    <div className="flex items-center justify-between text-xs text-ink-muted px-1">
                       <span>Status Akhir</span>
                       <StatusBadge status="Laporan Selesai & Ditindaklanjuti" />
                     </div>
@@ -612,7 +612,7 @@ export function LandingPage() {
       <section id="keunggulan" className="w-full bg-[#F1F5F9]">
         <div className="w-full px-6 sm:px-10 lg:px-14 xl:px-20 py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-4">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#1D4ED8]">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-brand">
               <ShieldCheck className="w-4 h-4" />
               <span>Komitmen Pelindungan Hukum</span>
             </div>
@@ -620,7 +620,7 @@ export function LandingPage() {
               Setiap Laporan Dilindungi Mutlak di Bawah UU No. 27 Tahun 2022 tentang Pelindungan Data
               Pribadi.
             </h2>
-            <p className="text-sm text-[#475569] leading-relaxed max-w-2xl">
+            <p className="text-sm text-ink-muted leading-relaxed max-w-2xl">
               Baik pelapor, pendamping, maupun petugas pemeriksa mendapatkan ruang kerja yang bersih,
               transparan, dan akuntabel tanpa mengorbankan privasi sedikit pun.
             </p>
@@ -628,7 +628,7 @@ export function LandingPage() {
           <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-3 lg:justify-end">
             <Link
               to="/auth?portal=pelapor"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold bg-[#1D4ED8] text-white hover:bg-[#1E40AF] shadow-xs transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold bg-brand text-white hover:bg-brand-hover shadow-xs transition-colors"
             >
               <span>Mulai Buat Laporan</span>
               <ArrowRight className="w-4 h-4" />
@@ -637,7 +637,7 @@ export function LandingPage() {
               to="/auth?portal=investigator"
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold bg-white border border-slate-300 text-[#0F172A] hover:bg-slate-50 transition-colors"
             >
-              <FileCheck2 className="w-4 h-4 text-[#1D4ED8]" />
+              <FileCheck2 className="w-4 h-4 text-brand" />
               <span>Masuk Petugas</span>
             </Link>
           </div>

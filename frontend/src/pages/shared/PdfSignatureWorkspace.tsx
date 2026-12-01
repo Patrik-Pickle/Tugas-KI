@@ -175,7 +175,7 @@ export function PdfSignatureWorkspace() {
               type="button"
               onClick={() => setActiveTab(t.id)}
               className={`relative pb-3.5 inline-flex items-center gap-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                activeTab === t.id ? 'text-[#1D4ED8]' : 'text-[#475569] hover:text-[#0B0F19]'
+                activeTab === t.id ? 'text-brand' : 'text-ink-muted hover:text-ink'
               }`}
             >
               <t.icon className="w-4 h-4" />
@@ -184,7 +184,7 @@ export function PdfSignatureWorkspace() {
                 <motion.div
                   layoutId="pdf-workspace-tab"
                   transition={SPRING_SNAPPY}
-                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#1D4ED8] rounded-full"
+                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand rounded-full"
                 />
               )}
             </button>
@@ -204,10 +204,10 @@ export function PdfSignatureWorkspace() {
           >
             <form onSubmit={handleSign} className="xl:col-span-6 bg-white p-6 sm:p-8 space-y-5">
               <div>
-                <h2 className="font-editorial text-lg font-bold text-[#0B0F19]">
+                <h2 className="font-editorial text-lg font-bold text-ink">
                   Beri Pengesahan Digital Resmi pada PDF
                 </h2>
-                <p className="text-xs text-[#475569] mt-1">
+                <p className="text-xs text-ink-muted mt-1">
                   Dokumen PDF yang disahkan dapat dibuktikan keasliannya kapan pun dibutuhkan.
                 </p>
               </div>
@@ -223,7 +223,7 @@ export function PdfSignatureWorkspace() {
                       type="button"
                       onClick={() => setSignSource(s.id)}
                       className={`relative py-2 rounded-lg text-xs font-semibold cursor-pointer ${
-                        signSource === s.id ? 'text-[#1D4ED8]' : 'text-[#475569]'
+                        signSource === s.id ? 'text-brand' : 'text-ink-muted'
                       }`}
                     >
                       {signSource === s.id && (
@@ -251,7 +251,7 @@ export function PdfSignatureWorkspace() {
                 />
               ) : (
                 <div>
-                  <label className="block text-xs font-semibold text-[#0B0F19] mb-1.5">
+                  <label className="block text-xs font-semibold text-ink mb-1.5">
                     Pilih Laporan Sumber Dokumen PDF
                   </label>
                   <CustomSelect
@@ -271,36 +271,36 @@ export function PdfSignatureWorkspace() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-semibold text-[#0B0F19] mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Pihak Pengesah
                   </label>
                   <input
                     type="text"
                     value={user?.username || ''}
                     readOnly
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-[#475569]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-ink-muted"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#0B0F19] mb-1">Lokasi</label>
+                  <label className="block text-xs font-semibold text-ink mb-1">Lokasi</label>
                   <input
                     type="text"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-[#0B0F19]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-ink"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0B0F19] mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   Keterangan Pengesahan
                 </label>
                 <input
                   type="text"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-[#0B0F19]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-ink"
                 />
               </div>
 
@@ -315,7 +315,7 @@ export function PdfSignatureWorkspace() {
                 whileTap={{ scale: 0.985 }}
                 type="submit"
                 disabled={signing}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold bg-[#1D4ED8] text-white hover:bg-[#1E40AF] disabled:opacity-60 cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold bg-brand text-white hover:bg-brand-hover disabled:opacity-60 cursor-pointer"
               >
                 {signing ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -327,11 +327,11 @@ export function PdfSignatureWorkspace() {
             </form>
 
             <div className="xl:col-span-6 p-6 sm:p-8 bg-slate-50/70">
-              <h3 className="font-editorial text-base font-bold text-[#0B0F19] mb-4">
+              <h3 className="font-editorial text-base font-bold text-ink mb-4">
                 Pratinjau & Unduh Dokumen Resmi
               </h3>
               {!signedResult ? (
-                <div className="rounded-xl border border-dashed border-slate-300 bg-white p-14 text-center text-xs text-[#475569]">
+                <div className="rounded-xl border border-dashed border-slate-300 bg-white p-14 text-center text-xs text-ink-muted">
                   Dokumen PDF yang telah diberi pengesahan digital akan muncul di sini dan siap Anda
                   unduh.
                 </div>
@@ -341,20 +341,20 @@ export function PdfSignatureWorkspace() {
                   animate={{ opacity: 1, y: 0 }}
                   className="space-y-4"
                 >
-                  <div className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] p-4 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2 text-xs font-bold text-[#059669]">
+                      <div className="flex items-center gap-2 text-xs font-bold text-[#15803D]">
                         <BadgeCheck className="w-5 h-5" />
                         <span>Dokumen Berhasil Disahkan (#{signedResult.signatureId})</span>
                       </div>
-                      <div className="text-xs text-[#065F46] mt-0.5">
+                      <div className="text-xs text-[#14532D] mt-0.5">
                         Disahkan atas nama <strong>{signedResult.signerName}</strong>
                       </div>
                     </div>
                     <a
                       href={signedResult.blobUrl}
                       download={signedResult.filename}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#059669] text-white hover:bg-[#047857]"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#15803D] text-white hover:bg-[#166534]"
                     >
                       <Download className="w-3.5 h-3.5" /> Unduh PDF Resmi
                     </a>
@@ -382,10 +382,10 @@ export function PdfSignatureWorkspace() {
           >
             <form onSubmit={handleVerify} className="xl:col-span-6 bg-white p-6 sm:p-8 space-y-5">
               <div>
-                <h2 className="font-editorial text-lg font-bold text-[#0B0F19]">
+                <h2 className="font-editorial text-lg font-bold text-ink">
                   Periksa Keaslian Dokumen PDF
                 </h2>
-                <p className="text-xs text-[#475569] mt-1">
+                <p className="text-xs text-ink-muted mt-1">
                   Pastikan berkas PDF yang Anda terima masih asli dan belum diubah oleh pihak mana
                   pun.
                 </p>
@@ -402,7 +402,7 @@ export function PdfSignatureWorkspace() {
               />
 
               <div>
-                <label className="block text-xs font-semibold text-[#0B0F19] mb-1.5">
+                <label className="block text-xs font-semibold text-ink mb-1.5">
                   Pihak Pengesah (Opsional : Kosongkan untuk Deteksi Otomatis)
                 </label>
                 <CustomSelect
@@ -421,7 +421,7 @@ export function PdfSignatureWorkspace() {
                       value: u.username,
                       label: u.username,
                       subtitle: u.role === 'investigator' ? 'Petugas Pemeriksa' : 'Pelapor',
-                      dotClass: u.role === 'investigator' ? 'bg-[#059669]' : 'bg-[#1D4ED8]',
+                      dotClass: u.role === 'investigator' ? 'bg-[#15803D]' : 'bg-brand',
                     })),
                   ]}
                 />
@@ -438,7 +438,7 @@ export function PdfSignatureWorkspace() {
                 whileTap={{ scale: 0.985 }}
                 type="submit"
                 disabled={verifying}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold bg-[#1D4ED8] text-white hover:bg-[#1E40AF] disabled:opacity-60 cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold bg-brand text-white hover:bg-brand-hover disabled:opacity-60 cursor-pointer"
               >
                 {verifying ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -450,11 +450,11 @@ export function PdfSignatureWorkspace() {
             </form>
 
             <div className="xl:col-span-6 p-6 sm:p-8 bg-slate-50/70">
-              <h3 className="font-editorial text-base font-bold text-[#0B0F19] mb-4">
+              <h3 className="font-editorial text-base font-bold text-ink mb-4">
                 Hasil Pemeriksaan Keaslian
               </h3>
               {!verifyResult ? (
-                <div className="rounded-xl border border-dashed border-slate-300 bg-white p-14 text-center text-xs text-[#475569]">
+                <div className="rounded-xl border border-dashed border-slate-300 bg-white p-14 text-center text-xs text-ink-muted">
                   Unggah berkas PDF lalu klik <strong>Periksa Keaslian Dokumen</strong> untuk
                   melihat status keutuhannya.
                 </div>
@@ -467,12 +467,12 @@ export function PdfSignatureWorkspace() {
                   <div
                     className={`rounded-xl border p-5 flex items-start gap-3 ${
                       verifyResult.is_valid
-                        ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]'
+                        ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D]'
                         : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
                     }`}
                   >
                     {verifyResult.is_valid ? (
-                      <BadgeCheck className="w-6 h-6 text-[#059669] shrink-0" />
+                      <BadgeCheck className="w-6 h-6 text-[#15803D] shrink-0" />
                     ) : (
                       <ShieldX className="w-6 h-6 text-[#DC2626] shrink-0" />
                     )}
@@ -495,22 +495,22 @@ export function PdfSignatureWorkspace() {
                   {verifyResult.has_signature && (
                     <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-100 text-xs">
                       <div className="px-4 py-3 flex justify-between gap-2">
-                        <span className="text-[#475569]">Disahkan Oleh</span>
-                        <span className="font-bold text-[#0B0F19]">
+                        <span className="text-ink-muted">Disahkan Oleh</span>
+                        <span className="font-bold text-ink">
                           {verifyResult.signer_name || '-'}
                         </span>
                       </div>
                       <div className="px-4 py-3 flex justify-between gap-2">
-                        <span className="text-[#475569]">Keterangan</span>
-                        <span className="font-medium text-[#0B0F19] text-right">
+                        <span className="text-ink-muted">Keterangan</span>
+                        <span className="font-medium text-ink text-right">
                           {verifyResult.reason || '-'}
                         </span>
                       </div>
                       <div className="px-4 py-3 flex justify-between gap-2">
-                        <span className="text-[#475569]">Keutuhan Berkas</span>
+                        <span className="text-ink-muted">Keutuhan Berkas</span>
                         <span
                           className={`font-bold ${
-                            verifyResult.is_valid ? 'text-[#059669]' : 'text-[#DC2626]'
+                            verifyResult.is_valid ? 'text-[#15803D]' : 'text-[#DC2626]'
                           }`}
                         >
                           {verifyResult.is_valid ? 'Utuh & Asli' : 'Tidak Cocok / Berubah'}
@@ -533,19 +533,19 @@ export function PdfSignatureWorkspace() {
             transition={{ duration: 0.18 }}
           >
             {logsLoading ? (
-              <div className="p-10 flex items-center justify-center gap-2 text-xs text-[#475569]">
-                <Loader2 className="w-4 h-4 animate-spin text-[#1D4ED8]" /> Memuat riwayat
+              <div className="p-10 flex items-center justify-center gap-2 text-xs text-ink-muted">
+                <Loader2 className="w-4 h-4 animate-spin text-brand" /> Memuat riwayat
                 pengesahan...
               </div>
             ) : logs.length === 0 ? (
-              <div className="p-14 text-center text-xs text-[#475569]">
+              <div className="p-14 text-center text-xs text-ink-muted">
                 Belum ada dokumen PDF yang disahkan.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-slate-50/70 border-b border-slate-200 text-[11px] uppercase tracking-wider text-[#475569]">
+                    <tr className="bg-slate-50/70 border-b border-slate-200 text-[11px] uppercase tracking-wider text-ink-muted">
                       <th className="py-3.5 px-5">Nomor</th>
                       <th className="py-3.5 px-5">Nama Dokumen</th>
                       <th className="py-3.5 px-5">Disahkan Oleh</th>
@@ -555,14 +555,14 @@ export function PdfSignatureWorkspace() {
                   <tbody className="divide-y divide-slate-100">
                     {logs.map((l) => (
                       <tr key={l.id} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="py-3.5 px-5 font-telemetry font-bold text-[#1D4ED8]">
+                        <td className="py-3.5 px-5 font-telemetry font-bold text-brand">
                           #{l.id}
                         </td>
-                        <td className="py-3.5 px-5 font-semibold text-[#0B0F19]">
+                        <td className="py-3.5 px-5 font-semibold text-ink">
                           {l.document_type}
                         </td>
-                        <td className="py-3.5 px-5 text-[#475569]">{l.signer_username}</td>
-                        <td className="py-3.5 px-5 font-telemetry text-[#475569]">
+                        <td className="py-3.5 px-5 text-ink-muted">{l.signer_username}</td>
+                        <td className="py-3.5 px-5 font-telemetry text-ink-muted">
                           {l.timestamp}
                         </td>
                       </tr>

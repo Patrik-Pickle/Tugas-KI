@@ -49,8 +49,8 @@ function ProtectedRoute({
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center gap-2 text-sm text-[#475569] bg-[#F8FAFC]">
-        <Loader2 className="w-5 h-5 text-[#1D4ED8] animate-spin" />
+      <div className="min-h-screen flex items-center justify-center gap-2 text-sm text-ink-muted bg-[#F8FAFC]">
+        <Loader2 className="w-5 h-5 text-brand animate-spin" />
         <span>Memuat ruang kerja Anda...</span>
       </div>
     );

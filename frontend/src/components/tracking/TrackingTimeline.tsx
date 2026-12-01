@@ -76,7 +76,7 @@ export function TrackingTimeline({
             initial={{ width: 0 }}
             animate={{ width: `${progressPct}%` }}
             transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className={`h-full rounded-full ${isRejected ? 'bg-[#DC2626]' : 'bg-[#1D4ED8]'}`}
+            className={`h-full rounded-full ${isRejected ? 'bg-[#DC2626]' : 'bg-brand'}`}
           />
         </div>
 
@@ -89,14 +89,14 @@ export function TrackingTimeline({
               <div key={step.title} className="flex md:flex-col items-start md:items-center md:text-center gap-3.5 md:gap-2.5">
                 <div className="relative shrink-0">
                   {isActive && (
-                    <span className="absolute -inset-1.5 rounded-full bg-[#1D4ED8]/20 animate-ping" />
+                    <span className="absolute -inset-1.5 rounded-full bg-brand/20 animate-ping" />
                   )}
                   <div
                     className={`relative w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors ${
                       isDone
-                        ? 'bg-[#059669] border-[#059669] text-white'
+                        ? 'bg-[#15803D] border-[#15803D] text-white'
                         : isActive
-                          ? 'bg-[#1D4ED8] border-[#1D4ED8] text-white'
+                          ? 'bg-brand border-brand text-white'
                           : isRej
                             ? 'bg-[#DC2626] border-[#DC2626] text-white'
                             : 'bg-white border-slate-300 text-slate-400'
@@ -114,8 +114,8 @@ export function TrackingTimeline({
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#0B0F19]">{step.title}</div>
-                  <p className="text-[11px] text-[#475569] leading-relaxed mt-0.5 max-w-[240px]">
+                  <div className="text-xs font-bold text-ink">{step.title}</div>
+                  <p className="text-[11px] text-ink-muted leading-relaxed mt-0.5 max-w-[240px]">
                     {step.desc}
                   </p>
                 </div>
@@ -130,28 +130,28 @@ export function TrackingTimeline({
         <div
           className={`border-l-4 pl-4 py-3 pr-4 rounded-r-lg ${
             isCompleted
-              ? 'border-[#059669] bg-[#ECFDF5]/60'
+              ? 'border-[#15803D] bg-[#F0FDF4]/60'
               : isRejected
                 ? 'border-[#DC2626] bg-[#FEF2F2]/60'
-                : 'border-[#1D4ED8] bg-[#EFF6FF]/60'
+                : 'border-brand bg-brand-soft/60'
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-            <div className="flex items-center gap-1.5 font-bold text-xs text-[#0B0F19]">
-              <FileCheck2 className="w-4 h-4 text-[#1D4ED8]" />
+            <div className="flex items-center gap-1.5 font-bold text-xs text-ink">
+              <FileCheck2 className="w-4 h-4 text-brand" />
               <span>Catatan & Keputusan Resmi Petugas</span>
             </div>
             {ticketCode && (
-              <span className="font-telemetry text-[11px] text-[#475569]">{ticketCode}</span>
+              <span className="font-telemetry text-[11px] text-ink-muted">{ticketCode}</span>
             )}
           </div>
           {(decisionNumber || verdictCategory) && (
-            <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs mb-2 text-[#475569]">
+            <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs mb-2 text-ink-muted">
               <span>
-                Nomor SK: <strong className="text-[#0B0F19]">{decisionNumber || '-'}</strong>
+                Nomor SK: <strong className="text-ink">{decisionNumber || '-'}</strong>
               </span>
               <span>
-                Putusan: <strong className="text-[#0B0F19]">{verdictCategory || '-'}</strong>
+                Putusan: <strong className="text-ink">{verdictCategory || '-'}</strong>
               </span>
             </div>
           )}
