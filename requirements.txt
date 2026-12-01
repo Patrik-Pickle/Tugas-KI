@@ -10,3 +10,4 @@ pillow
 psutil
 python-dotenv
 httpx
+pypdf
